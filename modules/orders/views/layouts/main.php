@@ -10,13 +10,13 @@ AppAsset::register($this);
 ?>
 <?php $this->beginPage() ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="<?= Html::encode(Yii::$app->language) ?>">
 <head>
     <meta charset="<?= Yii::$app->charset ?>">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php $this->registerCsrfMetaTags() ?>
-    <title><?= Html::encode($this->title) ?> — Orders</title>
+    <title><?= Html::encode($this->title) ?> — <?= Html::encode(Yii::$app->name) ?></title>
     <style>
         .label-default{
             border: 1px solid #ddd;
@@ -39,7 +39,7 @@ AppAsset::register($this);
     <div class="container-fluid">
         <div class="navbar-header">
             <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-navbar-collapse">
-                <span class="sr-only">Toggle navigation</span>
+                <span class="sr-only"><?= Yii::t('app', 'Toggle navigation') ?></span>
                 <span class="icon-bar"></span>
                 <span class="icon-bar"></span>
                 <span class="icon-bar"></span>
@@ -47,7 +47,7 @@ AppAsset::register($this);
         </div>
         <div class="collapse navbar-collapse" id="bs-navbar-collapse">
             <ul class="nav navbar-nav">
-                <li class="active"><a href="#">Orders</a></li>
+                <li class="active"><a href="#"><?= Yii::t('app', 'Orders') ?></a></li>
             </ul>
         </div>
     </div>
