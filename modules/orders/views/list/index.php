@@ -4,28 +4,61 @@
 /** @var \app\modules\orders\models\Order[] $orders */
 
 /** @var \app\modules\orders\collections\ServiceCounterCollection $serviceCounters */
-/** @var int $totalCount */
+/** @var int $totalOrdersByServiceCount */
+/** @var int $totalOrdersCount */
 
+use app\modules\orders\enums\OrderStatus;
 use yii\helpers\Html;
+use yii\helpers\Url;
 
 $this->title = Yii::t('app', 'Orders');
 ?>
 
 <ul class="nav nav-tabs p-b">
-    <li class="active"><a href="#"><?= Yii::t('orders', 'All orders') ?></a></li>
-    <li><a href="#"><?= Yii::t('orders', 'Pending') ?></a></li>
-    <li><a href="#"><?= Yii::t('orders', 'In progress') ?></a></li>
-    <li><a href="#"><?= Yii::t('orders', 'Completed') ?></a></li>
-    <li><a href="#"><?= Yii::t('orders', 'Canceled') ?></a></li>
-    <li><a href="#"><?= Yii::t('orders', 'Error') ?></a></li>
+    <li class="active">
+        <?= Html::a(
+                Yii::t('orders', 'All orders'),
+                Url::to(['/orders/list/index'])
+        ) ?>
+    </li>
+    <li>
+        <?= Html::a(
+                Yii::t('orders', 'Pending'),
+                Url::to(['/orders/list/index', 'status' => OrderStatus::PENDING_SLUG])
+        ) ?>
+    </li>
+    <li>
+        <?= Html::a(
+                Yii::t('orders', 'In progress'),
+                Url::to(['/orders/list/index', 'status' => OrderStatus::IN_PROGRESS_SLUG])
+        ) ?>
+    </li>
+    <li>
+        <?= Html::a(
+                Yii::t('orders', 'Completed'),
+                Url::to(['/orders/list/index', 'status' => OrderStatus::COMPLETED_SLUG])
+        ) ?>
+    </li>
+    <li>
+        <?= Html::a(
+                Yii::t('orders', 'Canceled'),
+                Url::to(['/orders/list/index', 'status' => OrderStatus::CANCELED_SLUG])
+        ) ?>
+    </li>
+    <li>
+        <?= Html::a(
+                Yii::t('orders', 'Error'),
+                Url::to(['/orders/list/index', 'status' => OrderStatus::FAIL_SLUG])
+        ) ?>
+    </li>
     <li class="pull-right custom-search">
-        <form class="form-inline" action="/admin/orders" method="get">
+        <form class="form-inline" action="/orders" method="get">
             <div class="input-group">
-                <input type="text" name="search" class="form-control" value=""
+                <input type="text" name="search[value]" class="form-control" value=""
                        placeholder="<?= Yii::t('orders', 'Search orders') ?>">
                 <span class="input-group-btn search-select-wrap">
 
-            <select class="form-control search-select" name="search-type">
+            <select class="form-control search-select" name="search[type]">
               <option value="1" selected=""><?= Yii::t('orders', 'Order ID') ?></option>
               <option value="2"><?= Yii::t('orders', 'Link') ?></option>
               <option value="3"><?= Yii::t('orders', 'Username') ?></option>
@@ -52,7 +85,7 @@ $this->title = Yii::t('app', 'Orders');
                     <span class="caret"></span>
                 </button>
                 <ul class="dropdown-menu" aria-labelledby="dropdownMenu1">
-                    <li><a href=""><?= Yii::t('orders', 'All ({count})', ['count' => $totalCount]) ?></a></li>
+                    <li><a href=""><?= Yii::t('orders', 'All ({count})', ['count' => $totalOrdersByServiceCount]) ?></a></li>
                     <?php foreach ($serviceCounters as $serviceCounter): ?>
                         <li>
                             <a href="">
@@ -149,7 +182,7 @@ $this->title = Yii::t('app', 'Orders');
         <?= Yii::t('orders', '{from} to {to} of {total}', [
                 'from' => 1,
                 'to' => 100,
-                'total' => 3263,
+                'total' => $totalOrdersCount,
         ]) ?>
     </div>
 

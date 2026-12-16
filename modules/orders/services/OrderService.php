@@ -27,11 +27,16 @@ class OrderService implements OrderServiceInterface
     /**
      * {@inheritdoc}
      */
-    public function getServiceCounters(): ServiceCounterCollection
+    public function getOrderByServiceCounters(): ServiceCounterCollection
     {
         return new ServiceCounterCollection(
-            $this->orderRepository->getServiceCounters()
+            $this->orderRepository->getOrdersByServiceCounters()
         );
+    }
+
+    public function getOrdersTotalCounter(): int
+    {
+        return $this->orderRepository->getOrdersTotalCounter();
     }
 
     /**

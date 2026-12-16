@@ -8,6 +8,7 @@ use app\modules\orders\services\OrderService;
 use app\modules\orders\services\OrderServiceInterface;
 use Yii;
 use yii\base\Module as BaseModule;
+use yii\web\Application;
 
 /**
  * Orders module.
@@ -39,5 +40,10 @@ class Module extends BaseModule
             OrderServiceInterface::class,
             OrderService::class
         );
+
+        if (Yii::$app instanceof Application) {
+            $routes = require __DIR__ . '/config/routes.php';
+            Yii::$app->getUrlManager()->addRules($routes, false);
+        }
     }
 }

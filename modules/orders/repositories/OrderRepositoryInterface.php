@@ -14,5 +14,12 @@ interface OrderRepositoryInterface
      *
      * @return ServiceCounterDto[]
      */
-    public function getServiceCounters(): array;
+    public function getOrdersByServiceCounters(): array;
+
+    /**
+     * Возвращает общий счетчик заказов
+     *
+     * @return int
+     */
+    public function getOrdersTotalCounter(): int;
 }

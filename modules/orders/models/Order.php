@@ -2,6 +2,9 @@
 
 namespace app\modules\orders\models;
 
+use app\modules\orders\enums\OrderMode;
+use app\modules\orders\enums\OrderStatus;
+use yii\db\ActiveQuery;
 use yii\db\ActiveRecord;
 
 /**
@@ -21,19 +24,10 @@ use yii\db\ActiveRecord;
  */
 class Order extends ActiveRecord
 {
-    const STATUS_PENDING = 0;
-    const STATUS_IN_PROGRESS = 1;
-    const STATUS_COMPLETED = 2;
-    const STATUS_CANCELED = 3;
-    const STATUS_FAIL = 4;
-
-    const MODE_MANUAL = 0;
-    const MODE_AUTO = 1;
-
     /**
      * {@inheritdoc}
      */
-    public static function tableName()
+    public static function tableName(): string
     {
         return '{{%orders}}';
     }
@@ -41,14 +35,14 @@ class Order extends ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['user_id', 'link', 'quantity', 'service_id', 'status', 'mode'], 'required'],
             [['user_id', 'quantity', 'service_id', 'status', 'created_at', 'mode'], 'integer'],
             [['link'], 'string', 'max' => 300],
-            [['status'], 'in', 'range' => array_keys(self::getStatusLabels())],
-            [['mode'], 'in', 'range' => array_keys(self::getModeLabels())],
+            [['status'], 'in', 'range' => array_keys(OrderStatus::getLabels())],
+            [['mode'], 'in', 'range' => array_keys(OrderMode::getLabels())],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['user_id' => 'id']],
             [['service_id'], 'exist', 'skipOnError' => true, 'targetClass' => Service::class, 'targetAttribute' => ['service_id' => 'id']],
         ];
@@ -57,7 +51,7 @@ class Order extends ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
@@ -74,7 +68,7 @@ class Order extends ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function beforeSave($insert)
+    public function beforeSave($insert): bool
     {
         if ($insert && !$this->created_at) {
             $this->created_at = time();
@@ -84,67 +78,34 @@ class Order extends ActiveRecord
     }
 
     /**
-     * @return \yii\db\ActiveQuery
+     * @return ActiveQuery
      */
-    public function getUser()
+    public function getUser(): ActiveQuery
     {
         return $this->hasOne(User::class, ['id' => 'user_id']);
     }
 
     /**
-     * @return \yii\db\ActiveQuery
+     * @return ActiveQuery
      */
-    public function getService()
+    public function getService(): ActiveQuery
     {
         return $this->hasOne(Service::class, ['id' => 'service_id']);
     }
 
     /**
-     * Статусы заказа: код => название.
-     *
-     * @return array
+     * @return string|null
      */
-    public static function getStatusLabels()
+    public function getStatusLabel(): ?string
     {
-        return [
-            self::STATUS_PENDING => 'Pending',
-            self::STATUS_IN_PROGRESS => 'In progress',
-            self::STATUS_COMPLETED => 'Completed',
-            self::STATUS_CANCELED => 'Canceled',
-            self::STATUS_FAIL => 'Fail',
-        ];
-    }
-
-    /**
-     * Режимы заказа: код => название.
-     *
-     * @return array
-     */
-    public static function getModeLabels()
-    {
-        return [
-            self::MODE_MANUAL => 'Manual',
-            self::MODE_AUTO => 'Auto',
-        ];
+        return OrderStatus::getLabels()[$this->status] ?? null;
     }
 
     /**
      * @return string|null
      */
-    public function getStatusLabel()
+    public function getModeLabel(): ?string
     {
-        $labels = self::getStatusLabels();
-
-        return isset($labels[$this->status]) ? $labels[$this->status] : null;
-    }
-
-    /**
-     * @return string|null
-     */
-    public function getModeLabel()
-    {
-        $labels = self::getModeLabels();
-
-        return isset($labels[$this->mode]) ? $labels[$this->mode] : null;
+        return OrderMode::getLabels()[$this->mode] ?? null;
     }
 }

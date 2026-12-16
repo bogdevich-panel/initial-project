@@ -30,18 +30,21 @@ class ListController extends Controller
     /**
      * Отдает список заказов
      *
+     * @param string|null $status статус заказов из URL (/orders/:status)
+     * @param array $filter параметры фильтрации: filter[service], filter[mode]
+     * @param array $search параметры поиска: search[field], search[value]
      * @return string
      */
-    public function actionIndex(): string
+    public function actionIndex($status = null, $filter = [], $search = []): string
     {
-        $serviceCounters = $this->orderService->getServiceCounters();
-        $totalCount = $serviceCounters->getTotal();
+        $serviceCounters = $this->orderService->getOrderByServiceCounters();
         $orders = $this->orderService->getOrders();
 
         return $this->render('index', [
-            'serviceCounters' => $serviceCounters,
-            'totalCount' => $totalCount,
             'orders' => $orders,
+            'serviceCounters' => $serviceCounters,
+            'totalOrdersByServiceCount' => $serviceCounters->getTotal(),
+            'totalOrdersCount' => $this->orderService->getOrdersTotalCounter(),
         ]);
     }
 }

@@ -3,6 +3,7 @@
 namespace app\modules\orders\repositories;
 
 use app\modules\orders\dto\ServiceCounterDto;
+use app\modules\orders\models\Order;
 use yii\db\Query;
 
 /**
@@ -13,7 +14,7 @@ class OrderRepository implements OrderRepositoryInterface
     /**
      * {@inheritdoc}
      */
-    public function getServiceCounters(): array
+    public function getOrdersByServiceCounters(): array
     {
         $services = (new Query())
             ->select(['id', 'name'])
@@ -38,5 +39,10 @@ class OrderRepository implements OrderRepositoryInterface
         }
 
         return $serviceCounters;
+    }
+
+    public function getOrdersTotalCounter(): int
+    {
+        return Order::find()->count();
     }
 }

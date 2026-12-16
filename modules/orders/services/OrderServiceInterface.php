@@ -15,7 +15,14 @@ interface OrderServiceInterface
      *
      * @return ServiceCounterCollection
      */
-    public function getServiceCounters(): ServiceCounterCollection;
+    public function getOrderByServiceCounters(): ServiceCounterCollection;
+
+    /**
+     * Возвращает счетчик для корректной пагинации
+     *
+     * @return int
+     */
+    public function getOrdersTotalCounter(): int;
 
     /**
      * Возвращает список заказов с пользователями и сервисами.

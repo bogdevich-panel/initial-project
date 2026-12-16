@@ -19,7 +19,7 @@ class User extends ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public static function tableName()
+    public static function tableName(): string
     {
         return '{{%users}}';
     }
@@ -27,7 +27,7 @@ class User extends ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             [['first_name', 'last_name'], 'required'],
@@ -38,7 +38,7 @@ class User extends ActiveRecord
     /**
      * {@inheritdoc}
      */
-    public function attributeLabels()
+    public function attributeLabels(): array
     {
         return [
             'id' => 'ID',
@@ -50,7 +50,7 @@ class User extends ActiveRecord
     /**
      * @return ActiveQuery
      */
-    public function getOrders()
+    public function getOrders(): ActiveQuery
     {
         return $this->hasMany(Order::class, ['user_id' => 'id']);
     }
@@ -60,7 +60,7 @@ class User extends ActiveRecord
      *
      * @return string
      */
-    public function getFullName()
+    public function getFullName(): string
     {
         return trim($this->first_name . ' ' . $this->last_name);
     }
