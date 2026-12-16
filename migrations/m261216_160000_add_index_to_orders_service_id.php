@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 use app\migrations\BaseMigration;
 
@@ -7,12 +8,12 @@ use app\migrations\BaseMigration;
  */
 class m261216_160000_add_index_to_orders_service_id extends BaseMigration
 {
-    public function up()
+    public function up(): void
     {
         $this->createIndex('idx_orders_service_id', '{{%orders}}', 'service_id');
     }
 
-    public function down()
+    public function down(): void
     {
         $this->dropIndex('idx_orders_service_id', '{{%orders}}');
     }

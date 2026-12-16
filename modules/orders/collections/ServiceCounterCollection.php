@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace app\modules\orders\collections;
 
@@ -32,19 +33,14 @@ class ServiceCounterCollection implements \IteratorAggregate, \Countable
 
     /**
      * Возвращает счётчик по идентификатору сервиса.
-     *
-     * @param int $serviceId
-     * @return ServiceCounterDto|null
      */
-    public function getByServiceId(int $serviceId)
+    public function getByServiceId(int $serviceId): ?ServiceCounterDto
     {
         return $this->items[$serviceId] ?? null;
     }
 
     /**
      * Возвращает общее количество заказов по всем сервисам.
-     *
-     * @return int
      */
     public function getTotal(): int
     {

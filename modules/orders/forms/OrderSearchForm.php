@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace app\modules\orders\forms;
 
@@ -13,13 +14,18 @@ use yii\base\Model;
 class OrderSearchForm extends Model
 {
     /**
-     * Соответствие полей поиска из запроса полям базы данных.
+     * Допустимые поля поиска.
      */
-    const SEARCH_FIELD_MAP = [
-        'id' => 'id',
-        'link' => 'link',
-        'username' => 'username',
+    const ALLOWED_SEARCH_FIELDS = [
+        'id',
+        'link',
+        'username',
     ];
+
+    /**
+     * Поле поиска по умолчанию.
+     */
+    const DEFAULT_SEARCH_FIELD = 'id';
 
     /**
      * @var string|null
@@ -27,19 +33,19 @@ class OrderSearchForm extends Model
     public $status;
 
     /**
-     * @var int|string|null
+     * @var string|null
      */
     public $service;
 
     /**
-     * @var int|string|null
+     * @var string|null
      */
     public $mode;
 
     /**
-     * @var string|null
+     * @var string
      */
-    public $searchField = 'id';
+    public $searchField = self::DEFAULT_SEARCH_FIELD;
 
     /**
      * @var string|null
@@ -67,23 +73,17 @@ class OrderSearchForm extends Model
             [
                 ['mode'],
                 'in',
-                'range' => array_map('strval', array_merge(
-                    array_keys(OrderMode::getLabels()),
-                    array_keys(OrderMode::idMap())
-                )),
+                'range' => array_keys(OrderMode::idMap()),
                 'skipOnEmpty' => true,
             ],
             [
                 ['searchField'],
                 'in',
-                'range' => array_keys(self::SEARCH_FIELD_MAP),
+                'range' => self::ALLOWED_SEARCH_FIELDS,
             ],
             [
                 ['searchValue'],
-                'filter',
-                'filter' => function ($value) {
-                    return is_scalar($value) ? trim((string)$value) : $value;
-                },
+                'trim',
             ],
             [
                 ['searchValue'],
@@ -96,7 +96,7 @@ class OrderSearchForm extends Model
                 'integer',
                 'min' => 1,
                 'when' => function (self $model): bool {
-                    return $model->searchField === 'id';
+                    return $model->searchField === self::DEFAULT_SEARCH_FIELD;
                 },
                 'skipOnEmpty' => true,
             ],
@@ -119,34 +119,44 @@ class OrderSearchForm extends Model
 
     /**
      * Строит DTO поискового запроса из прошедших валидацию атрибутов.
-     *
-     * @return OrderSearchRequestDto
      */
     public function toSearchRequest(): OrderSearchRequestDto
     {
-        $status = null;
-        if ($this->status !== null && $this->status !== '' && $this->status !== 'all') {
-            $status = OrderStatus::idMap()[$this->status];
+        $status = $this->normalizeString($this->status);
+        if ($status === 'all') {
+            $status = null;
+        }
+        $statusId = $status === null ? null : OrderStatus::idMap()[$status];
+
+        $service = $this->normalizeString($this->service);
+        $serviceId = $service === null ? null : (int)$service;
+
+        $mode = $this->normalizeString($this->mode);
+        $modeId = $mode === null ? null : OrderMode::idMap()[$mode];
+
+        $searchField = $this->normalizeString($this->searchField);
+        $searchValue = $this->normalizeString($this->searchValue);
+        if ($searchValue !== null) {
+            $searchField = $searchField ?? self::DEFAULT_SEARCH_FIELD;
+            if ($searchField === self::DEFAULT_SEARCH_FIELD) {
+                $searchValue = (string)(int)$searchValue;
+            }
+        } else {
+            $searchField = null;
         }
 
-        $serviceId = ($this->service !== null && $this->service !== '')
-            ? (int)$this->service
-            : null;
+        return new OrderSearchRequestDto($statusId, $serviceId, $modeId, $searchField, $searchValue);
+    }
 
-        $mode = null;
-        if ($this->mode !== null && $this->mode !== '') {
-            $mode = OrderMode::idMap()[(string)$this->mode] ?? (int)$this->mode;
+    /**
+     * Приводит пустую строку и null к null.
+     */
+    private function normalizeString(?string $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
         }
 
-        $searchField = null;
-        $searchValue = null;
-        if ($this->searchValue !== null && $this->searchValue !== '') {
-            $searchField = self::SEARCH_FIELD_MAP[$this->searchField];
-            $searchValue = $searchField === 'id'
-                ? (string)(int)$this->searchValue
-                : $this->searchValue;
-        }
-
-        return new OrderSearchRequestDto($status, $serviceId, $mode, $searchField, $searchValue);
+        return (string)$value;
     }
 }

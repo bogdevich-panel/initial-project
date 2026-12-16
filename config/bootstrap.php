@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /**
  * Common bootstrap for every entry point (web, console, tests):
@@ -16,7 +17,7 @@ if (!function_exists('env')) {
      * @param mixed $default value returned when the variable is not set
      * @return mixed
      */
-    function env($key, $default = null)
+    function env(string $key, $default = null)
     {
         $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
 

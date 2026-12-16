@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace app\modules\orders\controllers;
 
@@ -13,6 +14,11 @@ use yii\web\UnprocessableEntityHttpException;
  */
 class ListController extends Controller
 {
+    /**
+     * Количество заказов на странице.
+     */
+    private const ORDERS_LIMIT = 100;
+
     /**
      * @var OrderServiceInterface
      */
@@ -45,15 +51,12 @@ class ListController extends Controller
     {
         $serviceCounters = $this->orderService->getOrderByServiceCounters();
 
-        $filter = is_array($filter) ? $filter : [];
-        $search = is_array($search) ? $search : [];
-
         $searchForm = new OrderSearchForm();
         $searchForm->load([
             'status' => $status,
             'service' => $filter['service'] ?? null,
             'mode' => $filter['mode'] ?? null,
-            'searchField' => $search['field'] ?? 'id',
+            'searchField' => $search['field'] ?? OrderSearchForm::DEFAULT_SEARCH_FIELD,
             'searchValue' => $search['value'] ?? null,
         ], '');
 
@@ -63,7 +66,7 @@ class ListController extends Controller
 
         $searchRequest = $searchForm->toSearchRequest();
 
-        $orders = $this->orderService->getOrders($searchRequest, 100);
+        $orders = $this->orderService->getOrders($searchRequest, self::ORDERS_LIMIT);
 
         return $this->render('index', [
             'orders' => $orders,

@@ -1,10 +1,12 @@
 <?php
+declare(strict_types=1);
 
 namespace app\modules\orders\repositories;
 
 use app\modules\orders\dto\OrderSearchRequestDto;
 use app\modules\orders\dto\ServiceCounterDto;
 use app\modules\orders\models\Order;
+use InvalidArgumentException;
 use yii\db\ActiveQuery;
 use yii\db\Expression;
 use yii\db\Query;
@@ -66,9 +68,6 @@ class OrderRepository implements OrderRepositoryInterface
 
     /**
      * Строит запрос заказов по поисковому запросу.
-     *
-     * @param OrderSearchRequestDto $request
-     * @return ActiveQuery
      */
     private function buildOrdersQuery(OrderSearchRequestDto $request): ActiveQuery
     {
@@ -86,29 +85,53 @@ class OrderRepository implements OrderRepositoryInterface
             $query->andWhere(['o.mode' => $request->getMode()]);
         }
 
+        $this->applySearch($query, $request);
+
+        return $query;
+    }
+
+    /**
+     * Применяет поиск по выбранному полю.
+     */
+    private function applySearch(ActiveQuery $query, OrderSearchRequestDto $request): void
+    {
         $searchField = $request->getSearchField();
         $searchValue = $request->getSearchValue();
 
-        if ($searchField !== null && $searchValue !== null && $searchValue !== '') {
-            switch ($searchField) {
-                case 'id':
-                    $query->andWhere(['o.id' => (int)$searchValue]);
-                    break;
-                case 'link':
-                    $query->andWhere(['like', 'o.link', $searchValue]);
-                    break;
-                case 'username':
-                    $query->leftJoin('{{%users}} u', 'u.id = o.user_id');
-                    $query->andWhere([
-                        'or',
-                        ['like', 'u.first_name', $searchValue],
-                        ['like', 'u.last_name', $searchValue],
-                        ['like', new Expression("CONCAT(u.first_name, ' ', u.last_name)"), $searchValue],
-                    ]);
-                    break;
-            }
+        if ($searchField === null || $searchValue === null || $searchValue === '') {
+            return;
         }
 
-        return $query;
+        switch ($searchField) {
+            case 'id':
+                $query->andWhere(['o.id' => (int)$searchValue]);
+                break;
+            case 'link':
+                $query->andWhere(['like', 'o.link', $searchValue]);
+                break;
+            case 'username':
+                $this->applyUsernameSearch($query, $searchValue);
+                break;
+            default:
+                throw new InvalidArgumentException(sprintf('Неизвестное поле поиска: "%s".', $searchField));
+        }
+    }
+
+    /**
+     * Ищет заказы по имени или фамилии пользователя.
+     */
+    private function applyUsernameSearch(ActiveQuery $query, string $searchValue): void
+    {
+        $userIdsQuery = (new Query())
+            ->select('u.id')
+            ->from(['u' => '{{%users}}'])
+            ->where([
+                'or',
+                ['like', 'u.first_name', $searchValue],
+                ['like', 'u.last_name', $searchValue],
+                ['like', new Expression("CONCAT(u.first_name, ' ', u.last_name)"), $searchValue],
+            ]);
+
+        $query->andWhere(['in', 'o.user_id', $userIdsQuery]);
     }
 }

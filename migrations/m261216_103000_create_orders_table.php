@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 use app\migrations\BaseMigration;
 
@@ -7,7 +8,7 @@ use app\migrations\BaseMigration;
  */
 class m261216_103000_create_orders_table extends BaseMigration
 {
-    public function up()
+    public function up(): void
     {
         $this->createTable('{{%orders}}', [
             'id' => $this->primaryKey(),
@@ -21,7 +22,7 @@ class m261216_103000_create_orders_table extends BaseMigration
         ], $this->tableOptions() . ' AUTO_INCREMENT=100001');
     }
 
-    public function down()
+    public function down(): void
     {
         $this->dropTable('{{%orders}}');
     }

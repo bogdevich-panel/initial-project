@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace app\modules\orders\enums;
 
-class OrderMode
+use app\interfaces\LabelableInterface;
+
+class OrderMode implements LabelableInterface
 {
     const MANUAL = 0;
     const AUTO = 1;
@@ -11,6 +13,9 @@ class OrderMode
     const MANUAL_SLUG = 'manual';
     const AUTO_SLUG = 'auto';
 
+    /**
+     * @return array<string, int>
+     */
     public static function idMap(): array
     {
         return [
@@ -19,15 +24,10 @@ class OrderMode
         ];
     }
 
-    public static function slugsMap(): array
-    {
-        return array_flip(self::idMap());
-    }
-
     /**
      * Режимы заказа: код => название.
      *
-     * @return array
+     * @return array<int, string>
      */
     public static function getLabels(): array
     {

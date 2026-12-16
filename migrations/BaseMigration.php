@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace app\migrations;
 
@@ -14,7 +15,7 @@ abstract class BaseMigration extends Migration
     /**
      * @return string options appended to CREATE TABLE statements
      */
-    protected function tableOptions()
+    protected function tableOptions(): string
     {
         return 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci ROW_FORMAT=COMPACT';
     }

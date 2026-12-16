@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace app\modules\orders\enums;
 
-class OrderStatus
+use app\interfaces\LabelableInterface;
+
+class OrderStatus implements LabelableInterface
 {
     const PENDING = 0;
     const IN_PROGRESS = 1;
@@ -17,6 +19,9 @@ class OrderStatus
     const CANCELED_SLUG = 'canceled';
     const FAIL_SLUG = 'fail';
 
+    /**
+     * @return array<string, int>
+     */
     public static function idMap(): array
     {
         return [
@@ -28,15 +33,10 @@ class OrderStatus
         ];
     }
 
-    public static function slugsMap(): array
-    {
-        return array_flip(self::idMap());
-    }
-
     /**
      * Статусы заказа: код => название.
      *
-     * @return array
+     * @return array<int, string>
      */
     public static function getLabels(): array
     {

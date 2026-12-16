@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 /**
  * Russian (ru-RU) translations for the "orders" message category.

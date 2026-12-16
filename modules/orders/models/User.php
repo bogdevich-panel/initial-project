@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 namespace app\modules\orders\models;
 
@@ -57,8 +58,6 @@ class User extends ActiveRecord
 
     /**
      * Полное имя пользователя.
-     *
-     * @return string
      */
     public function getFullName(): string
     {

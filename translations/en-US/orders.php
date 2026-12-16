@@ -1,4 +1,5 @@
 <?php
+declare(strict_types=1);
 
 return [
     'Y-m-d' => 'm/d/Y',
