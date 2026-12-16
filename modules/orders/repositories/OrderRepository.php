@@ -2,8 +2,11 @@
 
 namespace app\modules\orders\repositories;
 
+use app\modules\orders\dto\OrderSearchRequestDto;
 use app\modules\orders\dto\ServiceCounterDto;
 use app\modules\orders\models\Order;
+use yii\db\ActiveQuery;
+use yii\db\Expression;
 use yii\db\Query;
 
 /**
@@ -41,8 +44,71 @@ class OrderRepository implements OrderRepositoryInterface
         return $serviceCounters;
     }
 
-    public function getOrdersTotalCounter(): int
+    /**
+     * {@inheritdoc}
+     */
+    public function getOrders(OrderSearchRequestDto $request, int $limit = 10): array
     {
-        return Order::find()->count();
+        return $this->buildOrdersQuery($request)
+            ->with(['user', 'service'])
+            ->orderBy(['o.id' => SORT_DESC])
+            ->limit($limit)
+            ->all();
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getOrdersTotalCounter(OrderSearchRequestDto $request): int
+    {
+        return (int)$this->buildOrdersQuery($request)->count();
+    }
+
+    /**
+     * Строит запрос заказов по поисковому запросу.
+     *
+     * @param OrderSearchRequestDto $request
+     * @return ActiveQuery
+     */
+    private function buildOrdersQuery(OrderSearchRequestDto $request): ActiveQuery
+    {
+        $query = Order::find()->alias('o');
+
+        if ($request->getStatus() !== null) {
+            $query->andWhere(['o.status' => $request->getStatus()]);
+        }
+
+        if ($request->getServiceId() !== null) {
+            $query->andWhere(['o.service_id' => $request->getServiceId()]);
+        }
+
+        if ($request->getMode() !== null) {
+            $query->andWhere(['o.mode' => $request->getMode()]);
+        }
+
+        $searchField = $request->getSearchField();
+        $searchValue = $request->getSearchValue();
+
+        if ($searchField !== null && $searchValue !== null && $searchValue !== '') {
+            switch ($searchField) {
+                case 'id':
+                    $query->andWhere(['o.id' => (int)$searchValue]);
+                    break;
+                case 'link':
+                    $query->andWhere(['like', 'o.link', $searchValue]);
+                    break;
+                case 'username':
+                    $query->leftJoin('{{%users}} u', 'u.id = o.user_id');
+                    $query->andWhere([
+                        'or',
+                        ['like', 'u.first_name', $searchValue],
+                        ['like', 'u.last_name', $searchValue],
+                        ['like', new Expression("CONCAT(u.first_name, ' ', u.last_name)"), $searchValue],
+                    ]);
+                    break;
+            }
+        }
+
+        return $query;
     }
 }

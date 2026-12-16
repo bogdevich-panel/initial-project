@@ -3,7 +3,7 @@
 namespace app\modules\orders\services;
 
 use app\modules\orders\collections\ServiceCounterCollection;
-use app\modules\orders\models\Order;
+use app\modules\orders\dto\OrderSearchRequestDto;
 use app\modules\orders\repositories\OrderRepositoryInterface;
 
 /**
@@ -34,19 +34,19 @@ class OrderService implements OrderServiceInterface
         );
     }
 
-    public function getOrdersTotalCounter(): int
+    /**
+     * {@inheritdoc}
+     */
+    public function getOrdersTotalCounter(OrderSearchRequestDto $request): int
     {
-        return $this->orderRepository->getOrdersTotalCounter();
+        return $this->orderRepository->getOrdersTotalCounter($request);
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getOrders(int $limit = 10): array
+    public function getOrders(OrderSearchRequestDto $request, int $limit = 100): array
     {
-        return Order::find()
-            ->with(['user', 'service'])
-            ->limit($limit)
-            ->all();
+        return $this->orderRepository->getOrders($request, $limit);
     }
 }

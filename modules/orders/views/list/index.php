@@ -1,67 +1,72 @@
-<?php
+<?php declare(strict_types=1);
+
+use app\helpers\UrlHelper;
+use app\modules\orders\collections\ServiceCounterCollection;
+use app\modules\orders\enums\OrderMode;
+use app\modules\orders\enums\OrderStatus;
+use app\modules\orders\models\Order;
+use yii\helpers\Html;
 
 /** @var yii\web\View $this */
-/** @var \app\modules\orders\models\Order[] $orders */
+/** @var Order[] $orders */
 
-/** @var \app\modules\orders\collections\ServiceCounterCollection $serviceCounters */
+/** @var ServiceCounterCollection $serviceCounters */
 /** @var int $totalOrdersByServiceCount */
 /** @var int $totalOrdersCount */
-
-use app\modules\orders\enums\OrderStatus;
-use yii\helpers\Html;
-use yii\helpers\Url;
+/** @var string|null $status */
+/** @var array $filter */
+/** @var array $search */
 
 $this->title = Yii::t('app', 'Orders');
+
+$route = '/orders/list/index';
+$currentParams = [
+    'status' => $status,
+    'filter' => $filter,
+    'search' => $search,
+];
+
+$searchValue = isset($search['value']) ? (string)$search['value'] : '';
+$searchField = isset($search['field']) ? (string)$search['field'] : 'id';
+$searchFormAction = UrlHelper::buildUrl($route, $currentParams, ['filter' => null, 'search' => null]);
+$currentPage = max(1, (int)Yii::$app->request->get('page', 1));
+$activeStatus = ($status === null || $status === '' || $status === 'all') ? null : $status;
+$statusTabs = [
+    [Yii::t('orders', 'All orders'), null],
+    [Yii::t('orders', 'Pending'), OrderStatus::PENDING_SLUG],
+    [Yii::t('orders', 'In progress'), OrderStatus::IN_PROGRESS_SLUG],
+    [Yii::t('orders', 'Completed'), OrderStatus::COMPLETED_SLUG],
+    [Yii::t('orders', 'Canceled'), OrderStatus::CANCELED_SLUG],
+    [Yii::t('orders', 'Error'), OrderStatus::FAIL_SLUG],
+];
 ?>
 
 <ul class="nav nav-tabs p-b">
-    <li class="active">
-        <?= Html::a(
-                Yii::t('orders', 'All orders'),
-                Url::to(['/orders/list/index'])
-        ) ?>
-    </li>
-    <li>
-        <?= Html::a(
-                Yii::t('orders', 'Pending'),
-                Url::to(['/orders/list/index', 'status' => OrderStatus::PENDING_SLUG])
-        ) ?>
-    </li>
-    <li>
-        <?= Html::a(
-                Yii::t('orders', 'In progress'),
-                Url::to(['/orders/list/index', 'status' => OrderStatus::IN_PROGRESS_SLUG])
-        ) ?>
-    </li>
-    <li>
-        <?= Html::a(
-                Yii::t('orders', 'Completed'),
-                Url::to(['/orders/list/index', 'status' => OrderStatus::COMPLETED_SLUG])
-        ) ?>
-    </li>
-    <li>
-        <?= Html::a(
-                Yii::t('orders', 'Canceled'),
-                Url::to(['/orders/list/index', 'status' => OrderStatus::CANCELED_SLUG])
-        ) ?>
-    </li>
-    <li>
-        <?= Html::a(
-                Yii::t('orders', 'Error'),
-                Url::to(['/orders/list/index', 'status' => OrderStatus::FAIL_SLUG])
-        ) ?>
-    </li>
+    <?php foreach ($statusTabs as [$label, $tabStatus]): ?>
+        <li<?= $activeStatus === $tabStatus ? ' class="active"' : '' ?>>
+            <?= Html::a(
+                    $label,
+                    UrlHelper::buildUrl($route, $currentParams, ['status' => $tabStatus])
+            ) ?>
+        </li>
+    <?php endforeach; ?>
     <li class="pull-right custom-search">
-        <form class="form-inline" action="/orders" method="get">
+        <form class="form-inline" action="<?= Html::encode($searchFormAction) ?>" method="get">
+            <?php foreach ($filter as $filterName => $filterValue): ?>
+                <?php if (!is_array($filterValue)): ?>
+                    <input type="hidden" name="filter[<?= Html::encode($filterName) ?>]"
+                           value="<?= Html::encode($filterValue) ?>">
+                <?php endif; ?>
+            <?php endforeach; ?>
             <div class="input-group">
-                <input type="text" name="search[value]" class="form-control" value=""
+                <input type="text" name="search[value]" class="form-control" value="<?= Html::encode($searchValue) ?>"
                        placeholder="<?= Yii::t('orders', 'Search orders') ?>">
                 <span class="input-group-btn search-select-wrap">
 
-            <select class="form-control search-select" name="search[type]">
-              <option value="1" selected=""><?= Yii::t('orders', 'Order ID') ?></option>
-              <option value="2"><?= Yii::t('orders', 'Link') ?></option>
-              <option value="3"><?= Yii::t('orders', 'Username') ?></option>
+            <select class="form-control search-select" name="search[field]">
+              <option value="id"<?= $searchField === 'id' ? ' selected' : '' ?>><?= Yii::t('orders', 'Order ID') ?></option>
+              <option value="link"<?= $searchField === 'link' ? ' selected' : '' ?>><?= Yii::t('orders', 'Link') ?></option>
+              <option value="username"<?= $searchField === 'username' ? ' selected' : '' ?>><?= Yii::t('orders', 'Username') ?></option>
             </select>
             <button type="submit" class="btn btn-default"><span class="glyphicon glyphicon-search"
                                                                 aria-hidden="true"></span></button>
@@ -85,10 +90,12 @@ $this->title = Yii::t('app', 'Orders');
                     <span class="caret"></span>
                 </button>
                 <ul class="dropdown-menu" aria-labelledby="dropdownMenu1">
-                    <li><a href=""><?= Yii::t('orders', 'All ({count})', ['count' => $totalOrdersByServiceCount]) ?></a></li>
+                    <?php $filterWithoutService = $filter; unset($filterWithoutService['service']); ?>
+                    <li><a href="<?= Html::encode(UrlHelper::buildUrl($route, $currentParams, ['filter' => $filterWithoutService])) ?>"><?= Yii::t('orders', 'All ({count})', ['count' => $totalOrdersByServiceCount]) ?></a></li>
                     <?php foreach ($serviceCounters as $serviceCounter): ?>
+                        <?php $serviceFilter = $filter; $serviceFilter['service'] = $serviceCounter->getId(); ?>
                         <li>
-                            <a href="">
+                            <a href="<?= Html::encode(UrlHelper::buildUrl($route, $currentParams, ['filter' => $serviceFilter])) ?>">
                                 <span class="label-id"><?= $serviceCounter->getCount() ?></span>
                                 <?= Html::encode(Yii::t('orders', $serviceCounter->getName())) ?>
                             </a>
@@ -106,9 +113,12 @@ $this->title = Yii::t('app', 'Orders');
                     <span class="caret"></span>
                 </button>
                 <ul class="dropdown-menu" aria-labelledby="dropdownMenu1">
-                    <li class="active"><a href=""><?= Yii::t('orders', 'All') ?></a></li>
-                    <li><a href=""><?= Yii::t('orders', 'Manual') ?></a></li>
-                    <li><a href=""><?= Yii::t('orders', 'Auto') ?></a></li>
+                    <?php $filterWithoutMode = $filter; unset($filterWithoutMode['mode']); ?>
+                    <?php $manualFilter = $filter; $manualFilter['mode'] = OrderMode::MANUAL; ?>
+                    <?php $autoFilter = $filter; $autoFilter['mode'] = OrderMode::AUTO; ?>
+                    <li class="active"><a href="<?= Html::encode(UrlHelper::buildUrl($route, $currentParams, ['filter' => $filterWithoutMode])) ?>"><?= Yii::t('orders', 'All') ?></a></li>
+                    <li><a href="<?= Html::encode(UrlHelper::buildUrl($route, $currentParams, ['filter' => $manualFilter])) ?>"><?= Yii::t('orders', 'Manual') ?></a></li>
+                    <li><a href="<?= Html::encode(UrlHelper::buildUrl($route, $currentParams, ['filter' => $autoFilter])) ?>"><?= Yii::t('orders', 'Auto') ?></a></li>
                 </ul>
             </div>
         </th>
@@ -162,18 +172,11 @@ $this->title = Yii::t('app', 'Orders');
 
         <nav>
             <ul class="pagination">
-                <li class="disabled"><a href="" aria-label="<?= Yii::t('orders', 'Previous') ?>">&laquo;</a></li>
-                <li class="active"><a href="">1</a></li>
-                <li><a href="">2</a></li>
-                <li><a href="">3</a></li>
-                <li><a href="">4</a></li>
-                <li><a href="">5</a></li>
-                <li><a href="">6</a></li>
-                <li><a href="">7</a></li>
-                <li><a href="">8</a></li>
-                <li><a href="">9</a></li>
-                <li><a href="">10</a></li>
-                <li><a href="" aria-label="<?= Yii::t('orders', 'Next') ?>">&raquo;</a></li>
+                <li class="disabled"><a href="<?= Html::encode(UrlHelper::buildUrl($route, $currentParams, ['page' => max(1, $currentPage - 1)])) ?>" aria-label="<?= Yii::t('orders', 'Previous') ?>">&laquo;</a></li>
+                <?php for ($page = 1; $page <= 10; $page++): ?>
+                    <li<?= $page === $currentPage ? ' class="active"' : '' ?>><a href="<?= Html::encode(UrlHelper::buildUrl($route, $currentParams, ['page' => $page])) ?>"><?= $page ?></a></li>
+                <?php endfor; ?>
+                <li><a href="<?= Html::encode(UrlHelper::buildUrl($route, $currentParams, ['page' => $currentPage + 1])) ?>" aria-label="<?= Yii::t('orders', 'Next') ?>">&raquo;</a></li>
             </ul>
         </nav>
 
