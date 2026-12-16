@@ -7,7 +7,7 @@ use yii\web\Controller;
 /**
  * Default controller of the orders module.
  */
-class DefaultController extends Controller
+class ListController extends Controller
 {
     /**
      * Lists orders.
