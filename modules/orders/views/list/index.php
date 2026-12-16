@@ -3,6 +3,9 @@
 /** @var yii\web\View $this */
 /** @var \app\modules\orders\models\Order[] $orders */
 
+/** @var array<int, array{id: int, name: string, count: int}> $serviceCounters */
+/** @var int $totalCount */
+
 use yii\helpers\Html;
 
 $this->title = Yii::t('app', 'Orders');
@@ -18,7 +21,8 @@ $this->title = Yii::t('app', 'Orders');
     <li class="pull-right custom-search">
         <form class="form-inline" action="/admin/orders" method="get">
             <div class="input-group">
-                <input type="text" name="search" class="form-control" value="" placeholder="<?= Yii::t('orders', 'Search orders') ?>">
+                <input type="text" name="search" class="form-control" value=""
+                       placeholder="<?= Yii::t('orders', 'Search orders') ?>">
                 <span class="input-group-btn search-select-wrap">
 
             <select class="form-control search-select" name="search-type">
@@ -26,7 +30,8 @@ $this->title = Yii::t('app', 'Orders');
               <option value="2"><?= Yii::t('orders', 'Link') ?></option>
               <option value="3"><?= Yii::t('orders', 'Username') ?></option>
             </select>
-            <button type="submit" class="btn btn-default"><span class="glyphicon glyphicon-search" aria-hidden="true"></span></button>
+            <button type="submit" class="btn btn-default"><span class="glyphicon glyphicon-search"
+                                                                aria-hidden="true"></span></button>
             </span>
             </div>
         </form>
@@ -41,26 +46,29 @@ $this->title = Yii::t('app', 'Orders');
         <th><?= Yii::t('orders', 'Quantity') ?></th>
         <th class="dropdown-th">
             <div class="dropdown">
-                <button class="btn btn-th btn-default dropdown-toggle" type="button" id="dropdownMenu1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                <button class="btn btn-th btn-default dropdown-toggle" type="button" id="dropdownMenu1"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                     <?= Yii::t('orders', 'Service') ?>
                     <span class="caret"></span>
                 </button>
                 <ul class="dropdown-menu" aria-labelledby="dropdownMenu1">
-                    <li class="active"><a href=""><?= Yii::t('orders', 'All ({count})', ['count' => 894931]) ?></a></li>
-                    <li><a href=""><span class="label-id">214</span> <?= Yii::t('orders', 'Real Views') ?></a></li>
-                    <li><a href=""><span class="label-id">215</span> <?= Yii::t('orders', 'Page Likes') ?></a></li>
-                    <li><a href=""><span class="label-id">10</span> <?= Yii::t('orders', 'Page Likes') ?></a></li>
-                    <li><a href=""><span class="label-id">217</span> <?= Yii::t('orders', 'Page Likes') ?></a></li>
-                    <li><a href=""><span class="label-id">221</span> <?= Yii::t('orders', 'Followers') ?></a></li>
-                    <li><a href=""><span class="label-id">224</span> <?= Yii::t('orders', 'Groups Join') ?></a></li>
-                    <li><a href=""><span class="label-id">230</span> <?= Yii::t('orders', 'Website Likes') ?></a></li>
+                    <li><a href=""><?= Yii::t('orders', 'All ({count})', ['count' => $totalCount]) ?></a></li>
+                    <?php foreach ($serviceCounters as $serviceCounter): ?>
+                        <li>
+                            <a href="">
+                                <span class="label-id"><?= (int)$serviceCounter['count'] ?></span>
+                                <?= Html::encode(Yii::t('orders', $serviceCounter['name'])) ?>
+                            </a>
+                        </li>
+                    <?php endforeach; ?>
                 </ul>
             </div>
         </th>
         <th><?= Yii::t('orders', 'Status') ?></th>
         <th class="dropdown-th">
             <div class="dropdown">
-                <button class="btn btn-th btn-default dropdown-toggle" type="button" id="dropdownMenu1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
+                <button class="btn btn-th btn-default dropdown-toggle" type="button" id="dropdownMenu1"
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
                     <?= Yii::t('orders', 'Mode') ?>
                     <span class="caret"></span>
                 </button>
@@ -75,28 +83,44 @@ $this->title = Yii::t('app', 'Orders');
     </tr>
     </thead>
     <tbody>
-        <?php foreach ($orders as $order): ?>
-            <?php
-            $statusLabel = $order->getStatusLabel();
-            $modeLabel = $order->getModeLabel();
-            $createdAt = (int) $order->created_at;
+    <?php foreach ($orders as $order): ?>
+        <?php
+            $createdAt = (int)$order->created_at;
             $formatter = Yii::$app->formatter;
             $dateFormat = 'php:' . Yii::t('orders', 'Y-m-d');
             $timeFormat = 'php:' . Yii::t('orders', 'H:i:s');
-            ?>
+        ?>
         <tr>
-            <td><?= (int) $order->id ?></td>
-            <td><?= $order->user !== null ? Html::encode($order->user->getFullName()) : '' ?></td>
-            <td class="link"><?= Html::encode($order->link) ?></td>
-            <td><?= (int) $order->quantity ?></td>
-            <td class="service">
-                <span class="label-id"><?= (int) $order->service_id ?></span><?= $order->service !== null ? Html::encode(Yii::t('orders', $order->service->name)) : '' ?>
+            <td>
+                <?= (int)$order->id ?>
             </td>
-            <td><?= $statusLabel !== null ? Html::encode(Yii::t('orders', $statusLabel)) : '' ?></td>
-            <td><?= $modeLabel !== null ? Html::encode(Yii::t('orders', $modeLabel)) : '' ?></td>
-            <td><span class="nowrap"><?= Html::encode($formatter->asDate($createdAt, $dateFormat)) ?></span><span class="nowrap"><?= Html::encode($formatter->asTime($createdAt, $timeFormat)) ?></span></td>
+            <td>
+                <?= $order->user !== null ? Html::encode($order->user->getFullName()) : '' ?>
+            </td>
+            <td class="link">
+                <?= Html::encode($order->link) ?>
+            </td>
+            <td>
+                <?= (int)$order->quantity ?>
+            </td>
+            <td class="service">
+                <span class="label-id">
+                    <?= (int) $serviceCounters[$order->service_id]['count'] ?>
+                </span>
+                <?= $order->service !== null ? Html::encode(Yii::t('orders', $order->service->name)) : '' ?>
+            </td>
+            <td>
+                <?= $order->getStatusLabel() !== null ? Html::encode(Yii::t('orders', $order->getStatusLabel())) : '' ?>
+            </td>
+            <td>
+                <?= $order->getModeLabel() !== null ? Html::encode(Yii::t('orders', $order->getModeLabel())) : '' ?>
+            </td>
+            <td>
+                <span class="nowrap"><?= Html::encode($formatter->asDate($createdAt, $dateFormat)) ?></span>
+                <span class="nowrap"><?= Html::encode($formatter->asTime($createdAt, $timeFormat)) ?></span>
+            </td>
         </tr>
-        <?php endforeach; ?>
+    <?php endforeach; ?>
     </tbody>
 </table>
 <div class="row">
@@ -122,9 +146,9 @@ $this->title = Yii::t('app', 'Orders');
     </div>
     <div class="col-sm-4 pagination-counters">
         <?= Yii::t('orders', '{from} to {to} of {total}', [
-            'from' => 1,
-            'to' => 100,
-            'total' => 3263,
+                'from' => 1,
+                'to' => 100,
+                'total' => 3263,
         ]) ?>
     </div>
 

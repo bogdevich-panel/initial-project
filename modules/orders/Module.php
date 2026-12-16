@@ -2,6 +2,9 @@
 
 namespace app\modules\orders;
 
+use app\modules\orders\repositories\OrderRepository;
+use app\modules\orders\repositories\OrderRepositoryInterface;
+use Yii;
 use yii\base\Module as BaseModule;
 
 /**
@@ -17,4 +20,17 @@ class Module extends BaseModule
      * so this points to modules/orders/views/layouts/main.php.
      */
     public $layout = 'main';
+
+    /**
+     * {@inheritdoc}
+     */
+    public function init()
+    {
+        parent::init();
+
+        Yii::$container->setSingleton(
+            OrderRepositoryInterface::class,
+            OrderRepository::class
+        );
+    }
 }
