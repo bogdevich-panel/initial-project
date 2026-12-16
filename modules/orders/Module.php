@@ -4,6 +4,8 @@ namespace app\modules\orders;
 
 use app\modules\orders\repositories\OrderRepository;
 use app\modules\orders\repositories\OrderRepositoryInterface;
+use app\modules\orders\services\OrderService;
+use app\modules\orders\services\OrderServiceInterface;
 use Yii;
 use yii\base\Module as BaseModule;
 
@@ -31,6 +33,11 @@ class Module extends BaseModule
         Yii::$container->setSingleton(
             OrderRepositoryInterface::class,
             OrderRepository::class
+        );
+
+        Yii::$container->setSingleton(
+            OrderServiceInterface::class,
+            OrderService::class
         );
     }
 }

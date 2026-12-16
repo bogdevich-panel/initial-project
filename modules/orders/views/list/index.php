@@ -3,7 +3,7 @@
 /** @var yii\web\View $this */
 /** @var \app\modules\orders\models\Order[] $orders */
 
-/** @var array<int, array{id: int, name: string, count: int}> $serviceCounters */
+/** @var \app\modules\orders\collections\ServiceCounterCollection $serviceCounters */
 /** @var int $totalCount */
 
 use yii\helpers\Html;
@@ -56,8 +56,8 @@ $this->title = Yii::t('app', 'Orders');
                     <?php foreach ($serviceCounters as $serviceCounter): ?>
                         <li>
                             <a href="">
-                                <span class="label-id"><?= (int)$serviceCounter['count'] ?></span>
-                                <?= Html::encode(Yii::t('orders', $serviceCounter['name'])) ?>
+                                <span class="label-id"><?= $serviceCounter->getCount() ?></span>
+                                <?= Html::encode(Yii::t('orders', $serviceCounter->getName())) ?>
                             </a>
                         </li>
                     <?php endforeach; ?>
@@ -105,7 +105,8 @@ $this->title = Yii::t('app', 'Orders');
             </td>
             <td class="service">
                 <span class="label-id">
-                    <?= (int) $serviceCounters[$order->service_id]['count'] ?>
+                    <?php $serviceCounter = $serviceCounters->getByServiceId((int)$order->service_id); ?>
+                    <?= $serviceCounter !== null ? $serviceCounter->getCount() : 0 ?>
                 </span>
                 <?= $order->service !== null ? Html::encode(Yii::t('orders', $order->service->name)) : '' ?>
             </td>

@@ -2,6 +2,8 @@
 
 namespace app\modules\orders\repositories;
 
+use app\modules\orders\dto\ServiceCounterDto;
+
 /**
  * Интерфейс репозитория заказов.
  */
@@ -10,7 +12,7 @@ interface OrderRepositoryInterface
     /**
      * Возвращает все сервисы с количеством заказов по каждому.
      *
-     * @return array<int, array{id: int, name: string, count: int}>
+     * @return ServiceCounterDto[]
      */
     public function getServiceCounters(): array;
 }

@@ -2,6 +2,7 @@
 
 namespace app\modules\orders\repositories;
 
+use app\modules\orders\dto\ServiceCounterDto;
 use yii\db\Query;
 
 /**
@@ -29,11 +30,11 @@ class OrderRepository implements OrderRepositoryInterface
 
         $serviceCounters = [];
         foreach ($services as $id => $service) {
-            $serviceCounters[$id] = [
-                'id' => (int)$service['id'],
-                'name' => (string)$service['name'],
-                'count' => (int)($counters[$id] ?? 0),
-            ];
+            $serviceCounters[$id] = new ServiceCounterDto(
+                (int)$service['id'],
+                (string)$service['name'],
+                (int)($counters[$id] ?? 0)
+            );
         }
 
         return $serviceCounters;

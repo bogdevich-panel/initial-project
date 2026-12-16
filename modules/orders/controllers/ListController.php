@@ -2,46 +2,41 @@
 
 namespace app\modules\orders\controllers;
 
-use app\modules\orders\models\Order;
-use app\modules\orders\repositories\OrderRepositoryInterface;
+use app\modules\orders\services\OrderServiceInterface;
 use yii\web\Controller;
 
 /**
- * Default controller of the orders module.
+ * Контроллер для работы со списком заказов
  */
 class ListController extends Controller
 {
     /**
-     * @var OrderRepositoryInterface
+     * @var OrderServiceInterface
      */
-    private $orderRepository;
+    private $orderService;
 
     /**
      * @param string $id
      * @param \yii\base\Module $module
-     * @param OrderRepositoryInterface $orderRepository
+     * @param OrderServiceInterface $orderService
      * @param array $config
      */
-    public function __construct($id, $module, OrderRepositoryInterface $orderRepository, $config = [])
+    public function __construct($id, $module, OrderServiceInterface $orderService, $config = [])
     {
-        $this->orderRepository = $orderRepository;
+        $this->orderService = $orderService;
         parent::__construct($id, $module, $config);
     }
 
     /**
-     * Lists orders.
+     * Отдает список заказов
      *
      * @return string
      */
     public function actionIndex(): string
     {
-        $serviceCounters = $this->orderRepository->getServiceCounters();
-        $totalCount = array_sum(array_column($serviceCounters, 'count'));
-
-        $orders = Order::find()
-            ->with(['user', 'service'])
-            ->limit(10)
-            ->all();
+        $serviceCounters = $this->orderService->getServiceCounters();
+        $totalCount = $serviceCounters->getTotal();
+        $orders = $this->orderService->getOrders();
 
         return $this->render('index', [
             'serviceCounters' => $serviceCounters,
