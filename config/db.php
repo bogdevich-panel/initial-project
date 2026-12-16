@@ -2,12 +2,13 @@
 
 return [
     'class' => 'yii\db\Connection',
-    'dsn' => getenv('DB_DSN') ?: sprintf(
-        'mysql:host=%s;dbname=%s',
-        getenv('DB_HOST') ?: 'db',
-        getenv('DB_NAME') ?: 'yii2basic'
+    'dsn' => env('DB_DSN') ?: sprintf(
+        'mysql:host=%s;port=%s;dbname=%s',
+        env('DB_HOST', ''),
+        env('DB_PORT', ''),
+        env('DB_NAME', '')
     ),
-    'username' => getenv('DB_USER') ?: 'yii2',
-    'password' => getenv('DB_PASSWORD') ?: 'yii2',
-    'charset' => 'utf8mb4',
+    'username' => env('DB_USER', ''),
+    'password' => env('DB_PASSWORD', ''),
+    'charset' => env('DB_CHARSET', ''),
 ];

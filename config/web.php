@@ -5,6 +5,7 @@ $db = require __DIR__ . '/db.php';
 
 $config = [
     'id' => 'basic',
+    'name' => env('APP_NAME', 'Yii 2 Basic Project'),
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log'],
     'aliases' => [
@@ -13,18 +14,10 @@ $config = [
     ],
     'components' => [
         'request' => [
-            // !!! insert a secret key in the following (if it is empty) - this is required by cookie validation
-            'cookieValidationKey' => 'T_Wk6UJKiAbNY1eU8FN0dPacbL9An3pn',
+            'cookieValidationKey' => env('COOKIE_VALIDATION_KEY', ''),
         ],
         'cache' => [
             'class' => 'yii\caching\FileCache',
-        ],
-        'mailer' => [
-            'class' => 'yii\swiftmailer\Mailer',
-            // send all mails to a file by default. You have to set
-            // 'useFileTransport' to false and configure transport
-            // for the mailer to send real emails.
-            'useFileTransport' => true,
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
@@ -36,14 +29,6 @@ $config = [
             ],
         ],
         'db' => $db,
-        /*
-        'urlManager' => [
-            'enablePrettyUrl' => true,
-            'showScriptName' => false,
-            'rules' => [
-            ],
-        ],
-        */
     ],
     'modules' => [
         'orders' => [
@@ -59,14 +44,14 @@ if (YII_ENV_DEV) {
     $config['modules']['debug'] = [
         'class' => 'yii\debug\Module',
         // allow access from the Docker bridge gateway (requests arrive via nginx).
-        'allowedIPs' => ['*'],
+        'allowedIPs' => explode(',', env('DEBUG_ALLOWED_IPS', '*')),
     ];
 
     $config['bootstrap'][] = 'gii';
     $config['modules']['gii'] = [
         'class' => 'yii\gii\Module',
         // allow access from the Docker bridge gateway (requests arrive via nginx).
-        'allowedIPs' => ['*'],
+        'allowedIPs' => explode(',', env('GII_ALLOWED_IPS', '*')),
     ];
 }
 
