@@ -45,6 +45,11 @@ $config = [
         ],
         */
     ],
+    'modules' => [
+        'orders' => [
+            'class' => 'app\modules\orders\Module',
+        ],
+    ],
     'params' => $params,
 ];
 
