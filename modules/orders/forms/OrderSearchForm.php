@@ -132,20 +132,6 @@ class OrderSearchForm extends Model
     }
 
     /**
-     * {@inheritdoc}
-     */
-    public function attributeLabels(): array
-    {
-        return [
-            'status' => 'Статус',
-            'service' => 'Сервис',
-            'mode' => 'Режим',
-            'searchField' => 'Поле поиска',
-            'searchValue' => 'Значение поиска',
-        ];
-    }
-
-    /**
      * Строит состояние поиска для шаблонов из прошедших валидацию атрибутов.
      */
     public function toSearchState(): OrderSearchState
@@ -176,12 +162,15 @@ class OrderSearchForm extends Model
         $status = $this->status === '' || $this->status === 'all'
             ? null
             : (OrderStatus::idMap()[$this->status] ?? null);
+
         $serviceId = $this->service === null || $this->service === ''
             ? null
             : (int)$this->service;
+
         $mode = $this->mode === ''
             ? null
             : (OrderMode::idMap()[$this->mode] ?? null);
+
         $searchValue = $this->searchValue === null || $this->searchValue === ''
             ? null
             : (string)$this->searchValue;

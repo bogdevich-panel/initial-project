@@ -8,6 +8,7 @@ use app\dto\Pagination;
 use app\modules\orders\dto\OrdersListResult;
 use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\dto\ServiceCounterCollection;
+use app\modules\orders\presenters\OrderListItemPresenter;
 use app\modules\orders\repositories\OrderRepositoryInterface;
 
 /**
@@ -20,9 +21,21 @@ class OrderService implements OrderServiceInterface
      */
     private $orderRepository;
 
-    public function __construct(OrderRepositoryInterface $orderRepository)
-    {
+    /**
+     * @var OrderListItemPresenter
+     */
+    private $orderListItemPresenter;
+
+    /**
+     * @param OrderRepositoryInterface $orderRepository
+     * @param OrderListItemPresenter $orderListItemPresenter
+     */
+    public function __construct(
+        OrderRepositoryInterface $orderRepository,
+        OrderListItemPresenter $orderListItemPresenter
+    ) {
         $this->orderRepository = $orderRepository;
+        $this->orderListItemPresenter = $orderListItemPresenter;
     }
 
     /**
@@ -43,6 +56,8 @@ class OrderService implements OrderServiceInterface
             $this->orderRepository->getOrdersByServiceCounters()
         );
 
-        return new OrdersListResult($orders, $serviceCounters, $pagination);
+        $orderItems = $this->orderListItemPresenter->presentMany($orders, $serviceCounters);
+
+        return new OrdersListResult($orderItems, $serviceCounters, $pagination);
     }
 }

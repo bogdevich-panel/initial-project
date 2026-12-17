@@ -1,47 +1,38 @@
 <?php declare(strict_types=1);
 
-use app\modules\orders\dto\ServiceCounterCollection;
-use app\modules\orders\models\Order;
+use app\modules\orders\dto\OrderListItem;
 use yii\helpers\Html;
 
 /** @var yii\web\View $this */
-/** @var Order $order */
-/** @var ServiceCounterCollection $serviceCountersCollection */
-
-$formatter = Yii::$app->formatter;
-$dateFormat = 'php:' . Yii::t('orders', 'Y-m-d');
-$timeFormat = 'php:' . Yii::t('orders', 'H:i:s');
-
-$createdAt = $order->created_at;
-$serviceCounter = $serviceCountersCollection->getByServiceId($order->service_id);
+/** @var OrderListItem $order */
 ?>
 <tr>
     <td>
-        <?= $order->id ?>
+        <?= $order->getId() ?>
     </td>
     <td>
-        <?= $order->user !== null ? Html::encode($order->user->getFullName()) : '' ?>
+        <?= Html::encode($order->getUserName()) ?>
     </td>
     <td class="link">
-        <?= Html::encode($order->link) ?>
+        <?= Html::encode($order->getLink()) ?>
     </td>
     <td>
-        <?= $order->quantity ?>
+        <?= $order->getQuantity() ?>
     </td>
     <td class="service">
         <span class="label-id">
-            <?= $serviceCounter !== null ? $serviceCounter->getCount() : 0 ?>
+            <?= $order->getServiceCount() ?>
         </span>
-        <?= $order->service !== null ? Html::encode(Yii::t('orders', $order->service->name)) : '' ?>
+        <?= Html::encode($order->getServiceName()) ?>
     </td>
     <td>
-        <?= $order->getStatusLabel() !== null ? Html::encode(Yii::t('orders', $order->getStatusLabel())) : '' ?>
+        <?= Html::encode($order->getStatusLabel()) ?>
     </td>
     <td>
-        <?= $order->getModeLabel() !== null ? Html::encode(Yii::t('orders', $order->getModeLabel())) : '' ?>
+        <?= Html::encode($order->getModeLabel()) ?>
     </td>
     <td>
-        <span class="nowrap"><?= Html::encode($formatter->asDate($createdAt, $dateFormat)) ?></span>
-        <span class="nowrap"><?= Html::encode($formatter->asTime($createdAt, $timeFormat)) ?></span>
+        <span class="nowrap"><?= Html::encode($order->getCreatedDate()) ?></span>
+        <span class="nowrap"><?= Html::encode($order->getCreatedTime()) ?></span>
     </td>
 </tr>

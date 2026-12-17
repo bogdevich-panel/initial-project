@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace app\modules\orders\dto;
 
 use app\dto\Pagination;
-use app\modules\orders\models\Order;
 use InvalidArgumentException;
 
 /**
@@ -13,7 +12,7 @@ use InvalidArgumentException;
 final class OrdersListResult
 {
     /**
-     * @var Order[]
+     * @var OrderListItem[]
      */
     private $orders;
 
@@ -28,15 +27,15 @@ final class OrdersListResult
     private $pagination;
 
     /**
-     * @param Order[] $orders
+     * @param OrderListItem[] $orders
      * @param ServiceCounterCollection $serviceCounters
      * @param Pagination $pagination
      */
     public function __construct(array $orders, ServiceCounterCollection $serviceCounters, Pagination $pagination)
     {
         foreach ($orders as $order) {
-            if (!$order instanceof Order) {
-                throw new InvalidArgumentException('Ожидается экземпляр ' . Order::class . '.');
+            if (!$order instanceof OrderListItem) {
+                throw new InvalidArgumentException('Ожидается экземпляр ' . OrderListItem::class . '.');
             }
         }
 
@@ -46,7 +45,7 @@ final class OrdersListResult
     }
 
     /**
-     * @return Order[]
+     * @return OrderListItem[]
      */
     public function getOrders(): array
     {

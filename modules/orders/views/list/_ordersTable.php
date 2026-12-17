@@ -1,11 +1,11 @@
 <?php declare(strict_types=1);
 
+use app\modules\orders\dto\OrderListItem;
 use app\modules\orders\dto\OrderSearchState;
 use app\modules\orders\dto\ServiceCounterCollection;
-use app\modules\orders\models\Order;
 
 /** @var yii\web\View $this */
-/** @var Order[] $orders */
+/** @var OrderListItem[] $orders */
 /** @var ServiceCounterCollection $serviceCountersCollection */
 /** @var string $route */
 /** @var OrderSearchState $searchState */
@@ -39,7 +39,6 @@ use app\modules\orders\models\Order;
     <?php foreach ($orders as $order): ?>
         <?= $this->render('_orderRow', [
             'order' => $order,
-            'serviceCountersCollection' => $serviceCountersCollection,
         ]) ?>
     <?php endforeach; ?>
     </tbody>
