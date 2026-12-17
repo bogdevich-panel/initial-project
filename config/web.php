@@ -9,19 +9,12 @@ Yii::$container->setSingletons(require __DIR__ . '/di.php');
 
 $config = [
     'id' => 'basic',
-    'name' => env('APP_NAME', 'Yii 2 Basic Project'),
+    'name' => env('APP_NAME', 'Initial project'),
     'language' => env('APP_LANGUAGE', 'ru-RU'),
     'sourceLanguage' => 'en-US',
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log', 'orders'],
-    'aliases' => [
-        '@bower' => '@vendor/bower-asset',
-        '@npm'   => '@vendor/npm-asset',
-    ],
     'components' => [
-        'request' => [
-            'cookieValidationKey' => env('COOKIE_VALIDATION_KEY', ''),
-        ],
         'cache' => [
             'class' => 'yii\caching\FileCache',
         ],
@@ -65,7 +58,6 @@ $config = [
     'modules' => [
         'orders' => [
             'class' => 'app\modules\orders\Module',
-            'perPage' => 100,
         ],
     ],
     'params' => $params,

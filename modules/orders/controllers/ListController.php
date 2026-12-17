@@ -7,7 +7,6 @@ use app\dto\PageRequest;
 use app\modules\orders\assemblers\OrderSearchAssembler;
 use app\modules\orders\exceptions\OrderSearchValidationException;
 use app\modules\orders\forms\OrderSearchForm;
-use app\modules\orders\Module;
 use app\modules\orders\presenters\OrderListItemPresenter;
 use app\modules\orders\services\OrderServiceInterface;
 use yii\base\Module as BaseModule;
@@ -74,9 +73,7 @@ class ListController extends Controller
             throw new OrderSearchValidationException($searchForm->getFirstErrors());
         }
 
-        /** @var Module $module */
-        $module = $this->module;
-        $pageRequest = PageRequest::fromQueryParams($queryParams, $module->perPage);
+        $pageRequest = PageRequest::fromQueryParams($queryParams, env('ORDERS_PER_PAGE', 100));
 
         $ordersList = $this->orderService->getOrdersList(
             $this->searchAssembler->toSearchCriteria($searchForm),

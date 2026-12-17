@@ -5,13 +5,8 @@ declare(strict_types=1);
  * Russian (ru-RU) translations for the "orders" message category.
  */
 return [
-    'No.' => '№',
-    'Customer' => 'Клиент',
     'Status' => 'Статус',
-    'Total' => 'Сумма',
-    'Created at' => 'Создан',
     'Created' => 'Создан',
-    '{amount} RUB' => '{amount} ₽',
     'All' => 'Все',
     'All orders' => 'Все заказы',
     'All ({count})' => 'Все ({count})',
@@ -20,7 +15,6 @@ return [
     'status.completed' => 'Завершён',
     'status.canceled' => 'Отменён',
     'status.fail' => 'Ошибка',
-    'Error' => 'Ошибка',
     'mode.manual' => 'Вручную',
     'mode.auto' => 'Авто',
     'search_field.id' => 'ID заказа',

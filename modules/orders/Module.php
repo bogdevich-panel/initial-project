@@ -19,21 +19,4 @@ class Module extends BaseModule
      * so this points to modules/orders/views/layouts/main.php.
      */
     public $layout = 'main';
-
-    /**
-     * @var int Количество заказов на странице списка.
-     */
-    public $perPage = 100;
-
-    /**
-     * {@inheritdoc}
-     */
-    public function init(): void
-    {
-        parent::init();
-
-        if (!is_int($this->perPage) || $this->perPage < 1) {
-            throw new InvalidConfigException('Свойство perPage модуля orders должно быть положительным целым числом.');
-        }
-    }
 }

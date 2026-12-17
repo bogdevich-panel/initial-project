@@ -1,6 +1,6 @@
 FROM php:7.2-fpm-alpine
 
-# Extensions required by Yii 2 and the basic app template
+# Extensions required by Yii 2 and the application
 RUN apk add --no-cache icu-dev oniguruma-dev libpng-dev freetype-dev libjpeg-turbo-dev \
     && docker-php-ext-configure gd --with-freetype-dir=/usr/include --with-jpeg-dir=/usr/include \
     && docker-php-ext-install -j"$(nproc)" intl mbstring pdo_mysql gd opcache \
