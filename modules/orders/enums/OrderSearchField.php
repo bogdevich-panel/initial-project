@@ -28,13 +28,15 @@ class OrderSearchField implements LabelableInterface
 
     /**
      * {@inheritdoc}
+     *
+     * Возвращает мапу значение => ключ перевода.
      */
     public static function getLabels(): array
     {
         return [
-            self::ID => 'Order ID',
-            self::LINK => 'Link',
-            self::USERNAME => 'Username',
+            self::ID => 'search_field.id',
+            self::LINK => 'search_field.link',
+            self::USERNAME => 'search_field.username',
         ];
     }
 }

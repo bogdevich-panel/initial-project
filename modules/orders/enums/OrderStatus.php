@@ -3,9 +3,12 @@ declare(strict_types=1);
 
 namespace app\modules\orders\enums;
 
-use app\interfaces\LabelableInterface;
+use app\enums\AbstractEnum;
 
-class OrderStatus implements LabelableInterface
+/**
+ * Статусы заказа.
+ */
+class OrderStatus extends AbstractEnum
 {
     const PENDING = 0;
     const IN_PROGRESS = 1;
@@ -13,39 +16,32 @@ class OrderStatus implements LabelableInterface
     const CANCELED = 3;
     const FAIL = 4;
 
-    const PENDING_SLUG = 'pending';
-    const IN_PROGRESS_SLUG = 'in_progress';
-    const COMPLETED_SLUG = 'completed';
-    const CANCELED_SLUG = 'canceled';
-    const FAIL_SLUG = 'fail';
-
     /**
-     * @return array<string, int>
+     * {@inheritdoc}
      */
-    public static function idMap(): array
+    protected static function definitions(): array
     {
         return [
-            self::PENDING_SLUG => self::PENDING,
-            self::IN_PROGRESS_SLUG => self::IN_PROGRESS,
-            self::COMPLETED_SLUG => self::COMPLETED,
-            self::CANCELED_SLUG => self::CANCELED,
-            self::FAIL_SLUG => self::FAIL,
-        ];
-    }
-
-    /**
-     * Статусы заказа: код => название.
-     *
-     * @return array<int, string>
-     */
-    public static function getLabels(): array
-    {
-        return [
-            self::PENDING => 'Pending',
-            self::IN_PROGRESS => 'In progress',
-            self::COMPLETED => 'Completed',
-            self::CANCELED => 'Canceled',
-            self::FAIL => 'Fail',
+            self::PENDING => [
+                self::KEY_SLUG => 'pending',
+                self::KEY_LABEL => 'status.pending',
+            ],
+            self::IN_PROGRESS => [
+                self::KEY_SLUG => 'in_progress',
+                self::KEY_LABEL => 'status.in_progress',
+            ],
+            self::COMPLETED => [
+                self::KEY_SLUG => 'completed',
+                self::KEY_LABEL => 'status.completed',
+            ],
+            self::CANCELED => [
+                self::KEY_SLUG => 'canceled',
+                self::KEY_LABEL => 'status.canceled',
+            ],
+            self::FAIL => [
+                self::KEY_SLUG => 'fail',
+                self::KEY_LABEL => 'status.fail',
+            ],
         ];
     }
 }

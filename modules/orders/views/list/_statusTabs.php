@@ -14,8 +14,8 @@ use yii\helpers\Html;
 $statusTabs = [
     [Yii::t('orders', 'All orders'), null],
 ];
-foreach (OrderStatus::idMap() as $slug => $id) {
-    $statusTabs[] = [Yii::t('orders', OrderStatus::getLabels()[$id]), $slug];
+foreach (OrderStatus::all() as $status) {
+    $statusTabs[] = [Yii::t('orders', $status->getLabelKey()), $status->getSlug()];
 }
 
 ?>

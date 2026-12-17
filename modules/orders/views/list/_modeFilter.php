@@ -21,15 +21,12 @@ use yii\helpers\Html;
                 <?= Yii::t('orders', 'All') ?>
             </a>
         </li>
-        <li<?= $searchState->getMode() === OrderMode::MANUAL_SLUG ? ' class="active"' : '' ?>>
-            <a href="<?= Html::encode(UrlHelper::buildUrl($route, $searchState->withMode(OrderMode::MANUAL_SLUG))) ?>">
-                <?= Yii::t('orders', 'Manual') ?>
-            </a>
-        </li>
-        <li<?= $searchState->getMode() === OrderMode::AUTO_SLUG ? ' class="active"' : '' ?>>
-            <a href="<?= Html::encode(UrlHelper::buildUrl($route, $searchState->withMode(OrderMode::AUTO_SLUG))) ?>">
-                <?= Yii::t('orders', 'Auto') ?>
-            </a>
-        </li>
+        <?php foreach (OrderMode::all() as $mode): ?>
+            <li<?= $searchState->getMode() === $mode->getSlug() ? ' class="active"' : '' ?>>
+                <a href="<?= Html::encode(UrlHelper::buildUrl($route, $searchState->withMode($mode->getSlug()))) ?>">
+                    <?= Yii::t('orders', $mode->getLabelKey()) ?>
+                </a>
+            </li>
+        <?php endforeach; ?>
     </ul>
 </div>

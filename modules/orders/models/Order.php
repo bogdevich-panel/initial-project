@@ -42,8 +42,8 @@ class Order extends ActiveRecord
             [['user_id', 'link', 'quantity', 'service_id', 'status', 'mode'], 'required'],
             [['user_id', 'quantity', 'service_id', 'status', 'created_at', 'mode'], 'integer'],
             [['link'], 'string', 'max' => 300],
-            [['status'], 'in', 'range' => array_keys(OrderStatus::getLabels())],
-            [['mode'], 'in', 'range' => array_keys(OrderMode::getLabels())],
+            [['status'], 'in', 'range' => OrderStatus::values()],
+            [['mode'], 'in', 'range' => OrderMode::values()],
             [['user_id'], 'exist', 'skipOnError' => true, 'targetClass' => User::class, 'targetAttribute' => ['user_id' => 'id']],
             [['service_id'], 'exist', 'skipOnError' => true, 'targetClass' => Service::class, 'targetAttribute' => ['service_id' => 'id']],
         ];
@@ -66,18 +66,26 @@ class Order extends ActiveRecord
     }
 
     /**
+     * Ключ перевода статуса заказа.
+     *
      * @return string|null
      */
-    public function getStatusLabel(): ?string
+    public function getStatusLabelKey(): ?string
     {
-        return OrderStatus::getLabels()[$this->status] ?? null;
+        $status = OrderStatus::fromId((int)$this->status);
+
+        return $status !== null ? $status->getLabelKey() : null;
     }
 
     /**
+     * Ключ перевода режима заказа.
+     *
      * @return string|null
      */
-    public function getModeLabel(): ?string
+    public function getModeLabelKey(): ?string
     {
-        return OrderMode::getLabels()[$this->mode] ?? null;
+        $mode = OrderMode::fromId((int)$this->mode);
+
+        return $mode !== null ? $mode->getLabelKey() : null;
     }
 }

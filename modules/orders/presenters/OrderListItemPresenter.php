@@ -45,8 +45,8 @@ class OrderListItemPresenter
         $timeFormat = 'php:' . Yii::t('orders', 'H:i:s');
 
         $serviceCounter = $serviceCounters->getByServiceId($order->service_id);
-        $statusLabel = $order->getStatusLabel();
-        $modeLabel = $order->getModeLabel();
+        $statusLabelKey = $order->getStatusLabelKey();
+        $modeLabelKey = $order->getModeLabelKey();
 
         return new OrderListItem(
             $order->id,
@@ -55,8 +55,8 @@ class OrderListItemPresenter
             $order->quantity,
             $order->service !== null ? Yii::t('orders', $order->service->name) : '',
             $serviceCounter !== null ? $serviceCounter->getCount() : 0,
-            $statusLabel !== null ? Yii::t('orders', $statusLabel) : '',
-            $modeLabel !== null ? Yii::t('orders', $modeLabel) : '',
+            $statusLabelKey !== null ? Yii::t('orders', $statusLabelKey) : '',
+            $modeLabelKey !== null ? Yii::t('orders', $modeLabelKey) : '',
             $formatter->asDate($order->created_at, $dateFormat) ?? '',
             $formatter->asTime($order->created_at, $timeFormat) ?? ''
         );

@@ -84,7 +84,7 @@ class OrderSearchForm extends Model
             [
                 ['status'],
                 'in',
-                'range' => array_merge(array_keys(OrderStatus::idMap()), ['all']),
+                'range' => array_merge(OrderStatus::slugs(), ['all']),
                 'skipOnEmpty' => true,
             ],
             [
@@ -96,7 +96,7 @@ class OrderSearchForm extends Model
             [
                 ['mode'],
                 'in',
-                'range' => array_keys(OrderMode::idMap()),
+                'range' => OrderMode::slugs(),
                 'skipOnEmpty' => true,
             ],
             [
@@ -159,26 +159,26 @@ class OrderSearchForm extends Model
      */
     public function toSearchCriteria(): OrderSearchCriteria
     {
-        $status = $this->status === '' || $this->status === 'all'
+        $status = $this->status === null || $this->status === '' || $this->status === 'all'
             ? null
-            : (OrderStatus::idMap()[$this->status] ?? null);
+            : OrderStatus::fromSlug($this->status);
 
         $serviceId = $this->service === null || $this->service === ''
             ? null
             : (int)$this->service;
 
-        $mode = $this->mode === ''
+        $mode = $this->mode === null || $this->mode === ''
             ? null
-            : (OrderMode::idMap()[$this->mode] ?? null);
+            : OrderMode::fromSlug($this->mode);
 
         $searchValue = $this->searchValue === null || $this->searchValue === ''
             ? null
             : (string)$this->searchValue;
 
         return new OrderSearchCriteria(
-            $status,
+            $status !== null ? $status->getId() : null,
             $serviceId,
-            $mode,
+            $mode !== null ? $mode->getId() : null,
             $searchValue === null ? null : new SearchQuery($this->searchField, $searchValue)
         );
     }

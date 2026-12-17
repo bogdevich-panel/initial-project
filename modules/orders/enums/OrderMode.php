@@ -3,37 +3,30 @@ declare(strict_types=1);
 
 namespace app\modules\orders\enums;
 
-use app\interfaces\LabelableInterface;
+use app\enums\AbstractEnum;
 
-class OrderMode implements LabelableInterface
+/**
+ * Режимы заказа.
+ */
+class OrderMode extends AbstractEnum
 {
     const MANUAL = 0;
     const AUTO = 1;
 
-    const MANUAL_SLUG = 'manual';
-    const AUTO_SLUG = 'auto';
-
     /**
-     * @return array<string, int>
+     * {@inheritdoc}
      */
-    public static function idMap(): array
+    protected static function definitions(): array
     {
         return [
-            self::MANUAL_SLUG => self::MANUAL,
-            self::AUTO_SLUG => self::AUTO,
-        ];
-    }
-
-    /**
-     * Режимы заказа: код => название.
-     *
-     * @return array<int, string>
-     */
-    public static function getLabels(): array
-    {
-        return [
-            self::MANUAL => 'Manual',
-            self::AUTO => 'Auto',
+            self::MANUAL => [
+                self::KEY_SLUG => 'manual',
+                self::KEY_LABEL => 'mode.manual',
+            ],
+            self::AUTO => [
+                self::KEY_SLUG => 'auto',
+                self::KEY_LABEL => 'mode.auto',
+            ],
         ];
     }
 }
