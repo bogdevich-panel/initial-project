@@ -30,6 +30,7 @@ $config = [
                     'class' => 'yii\i18n\PhpMessageSource',
                     'basePath' => '@app/translations',
                     'sourceLanguage' => 'en',
+                    'forceTranslation' => true,
                     'fileMap' => [
                         'app' => 'app.php',
                     ],

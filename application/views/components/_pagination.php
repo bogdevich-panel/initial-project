@@ -44,11 +44,15 @@ $to = $pagination->getTo();
 
     </div>
     <div class="col-sm-4 pagination-counters">
-        <?= Yii::t('app', 'pagination.range', [
-            'from' => $from,
-            'to' => $to,
-            'total' => $pagination->getTotalCount(),
-        ]) ?>
+        <?php if ($totalPages <= 1): ?>
+            <?= Yii::t('app', 'pagination.total', ['total' => $pagination->getTotalCount()]) ?>
+        <?php else: ?>
+            <?= Yii::t('app', 'pagination.range', [
+                'from' => $from,
+                'to' => $to,
+                'total' => $pagination->getTotalCount(),
+            ]) ?>
+        <?php endif; ?>
     </div>
 
 </div>
