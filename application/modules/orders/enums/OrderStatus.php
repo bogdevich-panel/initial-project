@@ -27,7 +27,7 @@ class OrderStatus extends AbstractEnum
                 self::KEY_LABEL => 'status.pending',
             ],
             self::IN_PROGRESS => [
-                self::KEY_SLUG => 'in_progress',
+                self::KEY_SLUG => 'inprogress',
                 self::KEY_LABEL => 'status.in_progress',
             ],
             self::COMPLETED => [

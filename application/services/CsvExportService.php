@@ -53,7 +53,6 @@ final class CsvExportService implements CsvExportServiceInterface
                     }
 
                     fputcsv($handle, $row, ',', '"');
-                    fflush($handle);
                 }
             } finally {
                 fclose($handle);
