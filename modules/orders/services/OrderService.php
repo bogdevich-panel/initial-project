@@ -7,8 +7,11 @@ use app\dto\PageRequest;
 use app\dto\Pagination;
 use app\modules\orders\dto\OrdersListResult;
 use app\modules\orders\dto\OrderSearchCriteria;
+use app\modules\orders\dto\ServiceCounterCollection;
+use app\modules\orders\exceptions\InvalidSearchQueryException;
 use app\modules\orders\presenters\OrderListItemPresenter;
 use app\modules\orders\repositories\OrderRepositoryInterface;
+use Yii;
 
 /**
  * Сервис заказов.
@@ -42,14 +45,24 @@ class OrderService implements OrderServiceInterface
      */
     public function getOrdersList(OrderSearchCriteria $criteria, PageRequest $pageRequest): OrdersListResult
     {
-        $totalCount = $this->orderRepository->countOrders($criteria);
-        $pagination = new Pagination($pageRequest, $totalCount);
+        try {
+            $totalCount = $this->orderRepository->countOrders($criteria);
+            $pagination = new Pagination($pageRequest, $totalCount);
 
-        $rows = $this->orderRepository->getOrdersPage(
-            $criteria,
-            $pagination->getPerPage(),
-            $pagination->getOffset()
-        );
+            $rows = $this->orderRepository->getOrdersPage(
+                $criteria,
+                $pagination->getPerPage(),
+                $pagination->getOffset()
+            );
+        } catch (InvalidSearchQueryException $e) {
+            Yii::warning(sprintf('Некорректный поисковый запрос: %s', $e->getMessage()), __METHOD__);
+
+            return new OrdersListResult(
+                [],
+                new ServiceCounterCollection(),
+                new Pagination($pageRequest, 0)
+            );
+        }
 
         $serviceCounters = $this->orderRepository->getServiceCounters();
         $orderItems = $this->orderListItemPresenter->presentMany($rows, $serviceCounters);

@@ -9,8 +9,8 @@ use app\modules\orders\dto\SearchQuery;
 use app\modules\orders\dto\ServiceCounterCollection;
 use app\modules\orders\dto\ServiceCounterDto;
 use app\modules\orders\enums\OrderSearchField;
+use app\modules\orders\exceptions\InvalidSearchQueryException;
 use InvalidArgumentException;
-use yii\db\Expression;
 use yii\db\Query;
 
 /**
@@ -25,6 +25,8 @@ class OrderRepository implements OrderRepositoryInterface
     {
         // тут мы маппим описание сервисов и их каунтеры относительно количества заказов
         // можно было бы одним запросом посчитать, но два отдельных маленьких запроса быстрее
+        // первый кандидат на кэширование, если по ТЗ у нас есть возможность отдавать данные с какой-то задержкой
+        // (на текущей задаче и текущем объеме внедрять кэш не стал)
         $services = (new Query())
             ->select(['id', 'name'])
             ->from('{{%services}}')
@@ -89,8 +91,8 @@ class OrderRepository implements OrderRepositoryInterface
             $orders[] = new OrderListRow(
                 (int)$row['id'],
                 (int)$row['service_id'],
-                $row['first_name'],
-                $row['last_name'],
+                (string)($row['first_name'] ?? ''),
+                (string)($row['last_name'] ?? ''),
                 (string)$row['link'],
                 (int)$row['quantity'],
                 $row['service_name'] !== null ? (string)$row['service_name'] : '',
@@ -143,15 +145,25 @@ class OrderRepository implements OrderRepositoryInterface
      */
     private function applySearchQuery(Query $query, SearchQuery $searchQuery): void
     {
+        $searchValue = $searchQuery->getValue();
+        if (trim($searchValue) === '') {
+            throw new InvalidSearchQueryException(
+                sprintf(
+                    'значение поиска по полю "%s" не содержит значимых символов.',
+                    $searchQuery->getField()
+                )
+            );
+        }
+
         switch ($searchQuery->getField()) {
             case OrderSearchField::ID:
-                $this->applyIdSearch($query, $searchQuery->getValue());
+                $this->applyIdSearch($query, $searchValue);
                 break;
             case OrderSearchField::LINK:
-                $this->applyLinkSearch($query, $searchQuery->getValue());
+                $this->applyLinkSearch($query, $searchValue);
                 break;
             case OrderSearchField::USERNAME:
-                $this->applyUsernameSearch($query, $searchQuery->getValue());
+                $this->applyUsernameSearch($query, $searchValue);
                 break;
             default:
                 throw new InvalidArgumentException(
@@ -181,15 +193,25 @@ class OrderRepository implements OrderRepositoryInterface
      */
     private function applyUsernameSearch(Query $query, string $searchValue): void
     {
+        // разбиваем строку на токены по whitespace, чтобы иметь возможность искать штуки вроде Doe John, когда в базе John Doe
+        $tokens = preg_split('/\s+/', trim($searchValue), -1, PREG_SPLIT_NO_EMPTY);
+        if ($tokens === false || $tokens === []) {
+            throw new InvalidSearchQueryException(
+                sprintf('значение поиска по полю "%s" не содержит слов.', OrderSearchField::USERNAME)
+            );
+        }
+
         $userIdsQuery = (new Query())
             ->select('u.id')
-            ->from(['u' => '{{%users}}'])
-            ->where([
+            ->from(['u' => '{{%users}}']);
+
+        foreach ($tokens as $token) {
+            $userIdsQuery->andWhere([
                 'or',
-                ['like', 'u.first_name', $searchValue],
-                ['like', 'u.last_name', $searchValue],
-                ['like', new Expression("CONCAT(u.first_name, ' ', u.last_name)"), $searchValue],
+                ['like', 'u.first_name', $token],
+                ['like', 'u.last_name', $token],
             ]);
+        }
 
         $query->andWhere(['in', 'o.user_id', $userIdsQuery]);
     }
