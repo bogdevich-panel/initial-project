@@ -73,9 +73,8 @@ final class OrderSearchAssembler
         $mode = $form->mode;
         $modeSlug = $mode === null || $mode === '' ? null : $mode;
 
-        $searchValue = $form->searchValue === null || $form->searchValue === ''
-            ? null
-            : (string)$form->searchValue;
+        $searchValue = trim((string)$form->searchValue);
+        $searchValue = $searchValue === '' ? null : $searchValue;
 
         return [
             'statusSlug' => $statusSlug,

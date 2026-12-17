@@ -59,13 +59,13 @@ class OrderSearchForm extends Model
         }
 
         $form = new self();
-        $form->load([
+        $form->setAttributes([
             'status' => $queryParams['status'] ?? null,
             'service' => $queryParams['service'] ?? null,
             'mode' => $queryParams['mode'] ?? null,
             'searchField' => $search['field'] ?? OrderSearchField::DEFAULT_FIELD,
             'searchValue' => $search['value'] ?? null,
-        ], '');
+        ], false);
 
         return $form;
     }
@@ -107,25 +107,8 @@ class OrderSearchForm extends Model
             ],
             [
                 ['searchValue'],
-                'trim',
-            ],
-            [
-                ['searchValue'],
                 'string',
-                'max' => 300,
-                'skipOnEmpty' => true,
                 'strict' => false,
-                'when' => function (self $model): bool {
-                    return $model->searchField !== OrderSearchField::ID;
-                },
-            ],
-            [
-                ['searchValue'],
-                'integer',
-                'min' => 1,
-                'when' => function (self $model): bool {
-                    return $model->searchField === OrderSearchField::ID;
-                },
                 'skipOnEmpty' => true,
             ],
         ];
