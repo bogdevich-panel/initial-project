@@ -10,7 +10,7 @@ use yii\helpers\Html;
 ?>
 <div class="text-right">
     <?= Html::a(
-        Yii::t('app', 'Save result'),
+        Yii::t('app', 'export.save_result'),
         UrlHelper::buildUrl($route, $searchState)
     ) ?>
 </div>

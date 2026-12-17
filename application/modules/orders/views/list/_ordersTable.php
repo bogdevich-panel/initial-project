@@ -15,10 +15,10 @@ use yii\helpers\Html;
 <table class="table order-table">
     <thead>
     <tr>
-        <th><?= Yii::t('orders', 'ID') ?></th>
-        <th><?= Yii::t('orders', 'User') ?></th>
-        <th><?= Yii::t('orders', 'Link') ?></th>
-        <th><?= Yii::t('orders', 'Quantity') ?></th>
+        <th><?= Yii::t('orders', 'column.id') ?></th>
+        <th><?= Yii::t('orders', 'column.user') ?></th>
+        <th><?= Yii::t('orders', 'column.link') ?></th>
+        <th><?= Yii::t('orders', 'column.quantity') ?></th>
         <th class="dropdown-th">
             <?= $this->render('_serviceFilter', [
                 'serviceCountersCollection' => $serviceCountersCollection,
@@ -26,14 +26,14 @@ use yii\helpers\Html;
                 'route' => $route,
             ]) ?>
         </th>
-        <th><?= Yii::t('orders', 'Status') ?></th>
+        <th><?= Yii::t('orders', 'column.status') ?></th>
         <th class="dropdown-th">
             <?= $this->render('_modeFilter', [
                 'searchState' => $searchState,
                 'route' => $route,
             ]) ?>
         </th>
-        <th><?= Yii::t('orders', 'Created') ?></th>
+        <th><?= Yii::t('orders', 'column.created') ?></th>
     </tr>
     </thead>
     <tbody>

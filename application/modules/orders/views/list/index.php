@@ -11,7 +11,7 @@ use app\modules\orders\dto\OrderSearchState;
 /** @var string $route */
 /** @var string $exportRoute */
 
-$this->title = Yii::t('app', 'Orders');
+$this->title = Yii::t('app', 'nav.orders');
 
 ?>
 

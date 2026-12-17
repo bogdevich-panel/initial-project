@@ -67,8 +67,8 @@ class OrderListItemPresenter
      */
     public function present(OrderListRow $order, ServiceCounterCollection $serviceCounters): OrderListItem
     {
-        $dateFormat = 'php:' . $this->translate('Y-m-d');
-        $timeFormat = 'php:' . $this->translate('H:i:s');
+        $dateFormat = 'php:' . $this->translate('format.date');
+        $timeFormat = 'php:' . $this->translate('format.time');
 
         $serviceCounter = $serviceCounters->getByServiceId($order->getServiceId());
         $status = OrderStatus::fromId($order->getStatus());
@@ -80,7 +80,7 @@ class OrderListItemPresenter
             $order->getFullName(),
             $order->getLink(),
             $order->getQuantity(),
-            $serviceName !== '' ? $this->translate($serviceName) : '',
+            $serviceName,
             $serviceCounter !== null ? $serviceCounter->getCount() : 0,
             $status !== null ? $this->translate($status->getLabelKey()) : '',
             $mode !== null ? $this->translate($mode->getLabelKey()) : '',

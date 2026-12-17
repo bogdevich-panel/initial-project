@@ -7,7 +7,7 @@ declare(strict_types=1);
     <div class="container-fluid">
         <div class="navbar-header">
             <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-navbar-collapse">
-                <span class="sr-only"><?= Yii::t('app', 'Toggle navigation') ?></span>
+                <span class="sr-only"><?= Yii::t('app', 'nav.toggle') ?></span>
                 <span class="icon-bar"></span>
                 <span class="icon-bar"></span>
                 <span class="icon-bar"></span>
@@ -15,7 +15,7 @@ declare(strict_types=1);
         </div>
         <div class="collapse navbar-collapse" id="bs-navbar-collapse">
             <ul class="nav navbar-nav">
-                <li class="active"><a href="#"><?= Yii::t('app', 'Orders') ?></a></li>
+                <li class="active"><a href="#"><?= Yii::t('app', 'nav.orders') ?></a></li>
             </ul>
         </div>
     </div>

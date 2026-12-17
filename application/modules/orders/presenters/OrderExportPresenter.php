@@ -51,14 +51,14 @@ final class OrderExportPresenter
     public function getHeaders(): array
     {
         return [
-            $this->translate('ID'),
-            $this->translate('User'),
-            $this->translate('Link'),
-            $this->translate('Quantity'),
-            $this->translate('Service'),
-            $this->translate('Status'),
-            $this->translate('Mode'),
-            $this->translate('Created'),
+            $this->translate('column.id'),
+            $this->translate('column.user'),
+            $this->translate('column.link'),
+            $this->translate('column.quantity'),
+            $this->translate('column.service'),
+            $this->translate('column.status'),
+            $this->translate('column.mode'),
+            $this->translate('column.created'),
         ];
     }
 

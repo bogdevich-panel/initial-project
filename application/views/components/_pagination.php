@@ -22,9 +22,9 @@ $to = $pagination->getTo();
             <ul class="pagination">
                 <li<?= $currentPage <= 1 ? ' class="disabled"' : '' ?>>
                     <?php if ($currentPage <= 1): ?>
-                        <span aria-label="<?= Yii::t('app', 'Previous') ?>">&laquo;</span>
+                        <span aria-label="<?= Yii::t('app', 'pagination.previous') ?>">&laquo;</span>
                     <?php else: ?>
-                        <a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => $currentPage - 1])) ?>" aria-label="<?= Yii::t('app', 'Previous') ?>">&laquo;</a>
+                        <a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => $currentPage - 1])) ?>" aria-label="<?= Yii::t('app', 'pagination.previous') ?>">&laquo;</a>
                     <?php endif; ?>
                 </li>
                 <?php foreach ($pagination->getPageNumbers() as $page): ?>
@@ -34,9 +34,9 @@ $to = $pagination->getTo();
                 <?php endforeach; ?>
                 <li<?= $currentPage >= $totalPages ? ' class="disabled"' : '' ?>>
                     <?php if ($currentPage >= $totalPages): ?>
-                        <span aria-label="<?= Yii::t('app', 'Next') ?>">&raquo;</span>
+                        <span aria-label="<?= Yii::t('app', 'pagination.next') ?>">&raquo;</span>
                     <?php else: ?>
-                        <a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => $currentPage + 1])) ?>" aria-label="<?= Yii::t('app', 'Next') ?>">&raquo;</a>
+                        <a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => $currentPage + 1])) ?>" aria-label="<?= Yii::t('app', 'pagination.next') ?>">&raquo;</a>
                     <?php endif; ?>
                 </li>
             </ul>
@@ -44,7 +44,7 @@ $to = $pagination->getTo();
 
     </div>
     <div class="col-sm-4 pagination-counters">
-        <?= Yii::t('app', '{from} to {to} of {total}', [
+        <?= Yii::t('app', 'pagination.range', [
             'from' => $from,
             'to' => $to,
             'total' => $pagination->getTotalCount(),

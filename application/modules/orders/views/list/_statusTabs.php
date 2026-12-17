@@ -12,7 +12,7 @@ use yii\helpers\Html;
 // готовим данные чуть заранее
 // это генерация по константам, поэтому данные приходят не из контроллера, можем разобрать их на месте
 $statusTabs = [
-    [Yii::t('orders', 'All orders'), null],
+    [Yii::t('orders', 'status.all'), null],
 ];
 foreach (OrderStatus::all() as $status) {
     $statusTabs[] = [Yii::t('orders', $status->getLabelKey()), $status->getSlug()];

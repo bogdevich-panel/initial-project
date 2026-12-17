@@ -12,13 +12,13 @@ use yii\helpers\Html;
 <div class="dropdown">
     <button class="btn btn-th btn-default dropdown-toggle" type="button" id="modeFilterDropdown"
             data-toggle="dropdown" aria-haspopup="true" aria-expanded="true">
-        <?= Yii::t('orders', 'Mode') ?>
+        <?= Yii::t('orders', 'column.mode') ?>
         <span class="caret"></span>
     </button>
     <ul class="dropdown-menu" aria-labelledby="modeFilterDropdown">
         <li<?= $searchState->getMode() === null ? ' class="active"' : '' ?>>
             <a href="<?= Html::encode(UrlHelper::buildUrl($route, $searchState->withMode(null))) ?>">
-                <?= Yii::t('orders', 'All') ?>
+                <?= Yii::t('orders', 'filter.all') ?>
             </a>
         </li>
         <?php foreach (OrderMode::all() as $mode): ?>

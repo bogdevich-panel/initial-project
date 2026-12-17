@@ -24,7 +24,7 @@ $searchFormAction = UrlHelper::buildUrl($route, $searchState->withSearch(null, n
     <div class="input-group">
         <input type="text" name="search[value]" class="form-control"
                value="<?= Html::encode((string)$searchState->getSearchValue()) ?>"
-               placeholder="<?= Yii::t('orders', 'Search orders') ?>">
+               placeholder="<?= Yii::t('orders', 'search.placeholder') ?>">
         <span class="input-group-btn search-select-wrap">
             <select class="form-control search-select" name="search[field]">
                 <?php foreach (OrderSearchField::getLabels() as $value => $label): ?>
