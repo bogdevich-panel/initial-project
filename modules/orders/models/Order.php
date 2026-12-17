@@ -65,27 +65,4 @@ class Order extends ActiveRecord
         return $this->hasOne(Service::class, ['id' => 'service_id']);
     }
 
-    /**
-     * Ключ перевода статуса заказа.
-     *
-     * @return string|null
-     */
-    public function getStatusLabelKey(): ?string
-    {
-        $status = OrderStatus::fromId((int)$this->status);
-
-        return $status !== null ? $status->getLabelKey() : null;
-    }
-
-    /**
-     * Ключ перевода режима заказа.
-     *
-     * @return string|null
-     */
-    public function getModeLabelKey(): ?string
-    {
-        $mode = OrderMode::fromId((int)$this->mode);
-
-        return $mode !== null ? $mode->getLabelKey() : null;
-    }
 }

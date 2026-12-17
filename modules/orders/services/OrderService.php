@@ -7,7 +7,6 @@ use app\dto\PageRequest;
 use app\dto\Pagination;
 use app\modules\orders\dto\OrdersListResult;
 use app\modules\orders\dto\OrderSearchCriteria;
-use app\modules\orders\dto\ServiceCounterCollection;
 use app\modules\orders\presenters\OrderListItemPresenter;
 use app\modules\orders\repositories\OrderRepositoryInterface;
 
@@ -43,20 +42,17 @@ class OrderService implements OrderServiceInterface
      */
     public function getOrdersList(OrderSearchCriteria $criteria, PageRequest $pageRequest): OrdersListResult
     {
-        $totalCount = $this->orderRepository->getOrdersTotalCounter($criteria);
+        $totalCount = $this->orderRepository->countOrders($criteria);
         $pagination = new Pagination($pageRequest, $totalCount);
 
-        $orders = $this->orderRepository->getOrders(
+        $rows = $this->orderRepository->getOrdersPage(
             $criteria,
             $pagination->getPerPage(),
             $pagination->getOffset()
         );
 
-        $serviceCounters = new ServiceCounterCollection(
-            $this->orderRepository->getOrdersByServiceCounters()
-        );
-
-        $orderItems = $this->orderListItemPresenter->presentMany($orders, $serviceCounters);
+        $serviceCounters = $this->orderRepository->getServiceCounters();
+        $orderItems = $this->orderListItemPresenter->presentMany($rows, $serviceCounters);
 
         return new OrdersListResult($orderItems, $serviceCounters, $pagination);
     }

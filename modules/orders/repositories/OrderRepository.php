@@ -3,11 +3,12 @@ declare(strict_types=1);
 
 namespace app\modules\orders\repositories;
 
+use app\modules\orders\dto\OrderListRow;
 use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\dto\SearchQuery;
+use app\modules\orders\dto\ServiceCounterCollection;
 use app\modules\orders\dto\ServiceCounterDto;
 use app\modules\orders\enums\OrderSearchField;
-use app\modules\orders\models\Order;
 use InvalidArgumentException;
 use yii\db\Expression;
 use yii\db\Query;
@@ -20,8 +21,10 @@ class OrderRepository implements OrderRepositoryInterface
     /**
      * {@inheritdoc}
      */
-    public function getOrdersByServiceCounters(): array
+    public function getServiceCounters(): ServiceCounterCollection
     {
+        // тут мы маппим описание сервисов и их каунтеры относительно количества заказов
+        // можно было бы одним запросом посчитать, но два отдельных маленьких запроса быстрее
         $services = (new Query())
             ->select(['id', 'name'])
             ->from('{{%services}}')
@@ -37,40 +40,73 @@ class OrderRepository implements OrderRepositoryInterface
 
         $serviceCounters = [];
         foreach ($services as $id => $service) {
-            $serviceCounters[$id] = new ServiceCounterDto(
+            $serviceCounters[] = new ServiceCounterDto(
                 (int)$service['id'],
                 (string)$service['name'],
                 (int)($counters[$id] ?? 0)
             );
         }
 
-        return $serviceCounters;
+        return new ServiceCounterCollection($serviceCounters);
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getOrders(OrderSearchCriteria $criteria, int $limit = 10, int $offset = 0): array
+    public function getOrdersPage(OrderSearchCriteria $criteria, int $limit = 10, int $offset = 0): array
     {
+        // читаем идентификаторы нужных для отображения заказов напрямую из индекса
+        // это быстрее, чем offset по полной таблице (фуллскан и всё вот это вот)
+        // (но всё ещё медленнее чем курсоры / next id)
         $idsQuery = $this->buildFilteredQuery($criteria)
             ->select('o.id')
             ->orderBy(['o.id' => SORT_DESC])
             ->limit($limit)
             ->offset($offset);
 
-        return Order::find()
-            ->alias('o')
-            ->select(['o.*'])
+        $rows = (new Query())
+            ->select([
+                'o.id',
+                'o.link',
+                'o.quantity',
+                'o.service_id',
+                'service_name' => 's.name',
+                'o.status',
+                'o.mode',
+                'o.created_at',
+                'u.first_name',
+                'u.last_name',
+            ])
+            ->from(['o' => '{{%orders}}'])
             ->innerJoin(['page_ids' => $idsQuery], 'page_ids.id = o.id')
-            ->with(['user', 'service'])
+            ->leftJoin(['u' => '{{%users}}'], 'u.id = o.user_id')
+            ->leftJoin(['s' => '{{%services}}'], 's.id = o.service_id')
             ->orderBy(['o.id' => SORT_DESC])
             ->all();
+
+        $orders = [];
+        foreach ($rows as $row) {
+            $orders[] = new OrderListRow(
+                (int)$row['id'],
+                (int)$row['service_id'],
+                $row['first_name'],
+                $row['last_name'],
+                (string)$row['link'],
+                (int)$row['quantity'],
+                $row['service_name'] !== null ? (string)$row['service_name'] : '',
+                (int)$row['status'],
+                (int)$row['mode'],
+                (int)$row['created_at']
+            );
+        }
+
+        return $orders;
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getOrdersTotalCounter(OrderSearchCriteria $criteria): int
+    public function countOrders(OrderSearchCriteria $criteria): int
     {
         return (int)$this->buildFilteredQuery($criteria)->count();
     }
@@ -81,7 +117,7 @@ class OrderRepository implements OrderRepositoryInterface
     private function buildFilteredQuery(OrderSearchCriteria $criteria): Query
     {
         $query = (new Query())
-            ->from(['o' => Order::tableName()]);
+            ->from(['o' => '{{%orders}}']);
 
         if ($criteria->getStatus() !== null) {
             $query->andWhere(['o.status' => $criteria->getStatus()]);
@@ -95,23 +131,11 @@ class OrderRepository implements OrderRepositoryInterface
             $query->andWhere(['o.mode' => $criteria->getMode()]);
         }
 
-        $this->applySearch($query, $criteria);
-
-        return $query;
-    }
-
-    /**
-     * Применяет поиск по выбранному полю.
-     */
-    private function applySearch(Query $query, OrderSearchCriteria $criteria): void
-    {
-        $searchQuery = $criteria->getSearchQuery();
-
-        if ($searchQuery === null) {
-            return;
+        if ($criteria->getSearchQuery() !== null) {
+            $this->applySearchQuery($query, $criteria->getSearchQuery());
         }
 
-        $this->applySearchQuery($query, $searchQuery);
+        return $query;
     }
 
     /**
@@ -121,10 +145,10 @@ class OrderRepository implements OrderRepositoryInterface
     {
         switch ($searchQuery->getField()) {
             case OrderSearchField::ID:
-                $query->andWhere(['o.id' => (int)$searchQuery->getValue()]);
+                $this->applyIdSearch($query, $searchQuery->getValue());
                 break;
             case OrderSearchField::LINK:
-                $query->andWhere(['like', 'o.link', $searchQuery->getValue()]);
+                $this->applyLinkSearch($query, $searchQuery->getValue());
                 break;
             case OrderSearchField::USERNAME:
                 $this->applyUsernameSearch($query, $searchQuery->getValue());
@@ -134,6 +158,22 @@ class OrderRepository implements OrderRepositoryInterface
                     sprintf('Неизвестное поле поиска: "%s".', $searchQuery->getField())
                 );
         }
+    }
+
+    /**
+     * Поиск по идентификатору заказа.
+     */
+    private function applyIdSearch(Query $query, string $searchValue): void
+    {
+        $query->andWhere(['o.id' => (int)$searchValue]);
+    }
+
+    /**
+     * Поиск по ссылке.
+     */
+    private function applyLinkSearch(Query $query, string $searchValue): void
+    {
+        $query->andWhere(['like', 'o.link', $searchValue]);
     }
 
     /**

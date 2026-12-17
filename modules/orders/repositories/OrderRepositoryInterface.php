@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace app\modules\orders\repositories;
 
+use app\modules\orders\dto\OrderListRow;
 use app\modules\orders\dto\OrderSearchCriteria;
-use app\modules\orders\dto\ServiceCounterDto;
-use app\modules\orders\models\Order;
+use app\modules\orders\dto\ServiceCounterCollection;
 
 /**
  * Интерфейс репозитория заказов.
@@ -14,20 +14,18 @@ interface OrderRepositoryInterface
 {
     /**
      * Возвращает все сервисы с количеством заказов по каждому.
-     *
-     * @return ServiceCounterDto[]
      */
-    public function getOrdersByServiceCounters(): array;
+    public function getServiceCounters(): ServiceCounterCollection;
 
     /**
      * Возвращает страницу заказов с учётом поискового запроса.
      *
-     * @return Order[]
+     * @return OrderListRow[]
      */
-    public function getOrders(OrderSearchCriteria $criteria, int $limit = 10, int $offset = 0): array;
+    public function getOrdersPage(OrderSearchCriteria $criteria, int $limit = 10, int $offset = 0): array;
 
     /**
      * Возвращает количество заказов с учётом поискового запроса.
      */
-    public function getOrdersTotalCounter(OrderSearchCriteria $criteria): int;
+    public function countOrders(OrderSearchCriteria $criteria): int;
 }
