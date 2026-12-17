@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace app\modules\orders\controllers;
 
 use app\interfaces\CsvExportServiceInterface;
-use app\modules\orders\Module;
 use app\modules\orders\assemblers\OrderSearchAssembler;
 use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\exceptions\InvalidSearchQueryException;
@@ -93,9 +92,8 @@ class ListController extends Controller
         $searchForm = $this->createSearchForm($queryParams);
         $criteria = $this->createSearchCriteria($searchForm);
 
-        $perPage = $this->module instanceof Module ? $this->module->getPerPage() : 100;
         $pagination = new Pagination([
-            'defaultPageSize' => $perPage,
+            'defaultPageSize' => $this->module->getPerPage(),
             'pageSizeLimit' => false,
             'params' => $queryParams,
         ]);

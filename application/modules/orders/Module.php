@@ -23,14 +23,14 @@ class Module extends BaseModule implements BootstrapInterface
     /**
      * @var int Количество заказов на странице списка.
      */
-    public $perPage = 100;
+    public $perPage;
 
     /**
      * @return int
      */
     public function getPerPage(): int
     {
-        return $this->perPage;
+        return (int)$this->perPage;
     }
 
     /**
