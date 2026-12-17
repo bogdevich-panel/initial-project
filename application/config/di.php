@@ -1,9 +1,7 @@
 <?php
 declare(strict_types=1);
 
-use app\db\TransactionManager;
 use app\interfaces\CsvExportServiceInterface;
-use app\interfaces\TransactionManagerInterface;
 use app\services\CsvExportService;
 
 /**
@@ -12,9 +10,6 @@ use app\services\CsvExportService;
  * Модули регистрируют свои зависимости самостоятельно в bootstrap().
  */
 return [
-    TransactionManagerInterface::class => static function (): TransactionManager {
-        return new TransactionManager(Yii::$app->db);
-    },
     CsvExportServiceInterface::class => static function (): CsvExportService {
         return new CsvExportService(Yii::$app->getResponse());
     },

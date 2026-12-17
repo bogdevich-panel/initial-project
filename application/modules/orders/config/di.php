@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-use app\interfaces\TransactionManagerInterface;
 use app\modules\orders\interfaces\OrderRepositoryInterface;
 use app\modules\orders\interfaces\OrderServiceInterface;
 use app\modules\orders\interfaces\ServiceCounterRepositoryInterface;
@@ -29,8 +28,7 @@ return [
     OrderServiceInterface::class => static function (Container $container): OrderService {
         return new OrderService(
             $container->get(OrderRepositoryInterface::class),
-            $container->get(ServiceCounterRepositoryInterface::class),
-            $container->get(TransactionManagerInterface::class)
+            $container->get(ServiceCounterRepositoryInterface::class)
         );
     },
     OrderListItemPresenter::class => static function (): OrderListItemPresenter {
