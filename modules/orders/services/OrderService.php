@@ -8,6 +8,7 @@ use app\dto\Pagination;
 use app\interfaces\TransactionManagerInterface;
 use app\modules\orders\dto\OrdersListResult;
 use app\modules\orders\dto\OrderSearchCriteria;
+use app\modules\orders\dto\ServiceCounterCollection;
 use app\modules\orders\repositories\OrderRepositoryInterface;
 use app\modules\orders\repositories\ServiceCounterRepositoryInterface;
 
@@ -70,5 +71,21 @@ class OrderService implements OrderServiceInterface
                 return new OrdersListResult($rows, $serviceCounters, $pagination);
             }
         );
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getOrdersForExport(OrderSearchCriteria $criteria): iterable
+    {
+        return $this->orderRepository->iterateOrders($criteria);
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getServiceCounters(): ServiceCounterCollection
+    {
+        return $this->serviceCounterRepository->getServiceCounters();
     }
 }

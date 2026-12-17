@@ -9,6 +9,7 @@ use app\modules\orders\dto\OrderListRow;
 use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\dto\SearchQuery;
 use app\modules\orders\dto\UsernameSearchQuery;
+use InvalidArgumentException;
 use LogicException;
 use yii\db\Connection;
 use yii\db\Query;
@@ -67,18 +68,7 @@ class OrderRepository implements OrderRepositoryInterface
 
         $orders = [];
         foreach ($rows as $row) {
-            $orders[] = new OrderListRow(
-                (int)$row['id'],
-                (int)$row['service_id'],
-                (string)($row['first_name'] ?? ''),
-                (string)($row['last_name'] ?? ''),
-                (string)$row['link'],
-                (int)$row['quantity'],
-                $row['service_name'] !== null ? (string)$row['service_name'] : '',
-                (int)$row['status'],
-                (int)$row['mode'],
-                (int)$row['created_at']
-            );
+            $orders[] = $this->createOrderRow($row);
         }
 
         return $orders;
@@ -90,6 +80,77 @@ class OrderRepository implements OrderRepositoryInterface
     public function countOrders(OrderSearchCriteria $criteria): int
     {
         return (int)$this->buildFilteredQuery($criteria)->count('*', $this->db);
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function iterateOrders(OrderSearchCriteria $criteria, int $batchSize = 1000): iterable
+    {
+        if ($batchSize < 1) {
+            throw new InvalidArgumentException('Размер пакета должен быть положительным числом.');
+        }
+
+        $lastId = null;
+
+        while (true) {
+            $query = $this->buildFilteredQuery($criteria)
+                ->select([
+                    'o.id',
+                    'o.link',
+                    'o.quantity',
+                    'o.service_id',
+                    'service_name' => 's.name',
+                    'o.status',
+                    'o.mode',
+                    'o.created_at',
+                    'u.first_name',
+                    'u.last_name',
+                ])
+                ->leftJoin(['u' => '{{%users}}'], 'u.id = o.user_id')
+                ->leftJoin(['s' => '{{%services}}'], 's.id = o.service_id')
+                ->orderBy(['o.id' => SORT_DESC])
+                ->limit($batchSize);
+
+            if ($lastId !== null) {
+                $query->andWhere(['<', 'o.id', $lastId]);
+            }
+
+            $rows = $query->all($this->db);
+            if ($rows === []) {
+                break;
+            }
+
+            foreach ($rows as $row) {
+                $lastId = (int)$row['id'];
+                yield $this->createOrderRow($row);
+            }
+
+            if (count($rows) < $batchSize) {
+                break;
+            }
+        }
+    }
+
+    /**
+     * Преобразует строку выборки в read-модель заказа.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function createOrderRow(array $row): OrderListRow
+    {
+        return new OrderListRow(
+            (int)$row['id'],
+            (int)$row['service_id'],
+            (string)($row['first_name'] ?? ''),
+            (string)($row['last_name'] ?? ''),
+            (string)$row['link'],
+            (int)$row['quantity'],
+            $row['service_name'] !== null ? (string)$row['service_name'] : '',
+            (int)$row['status'],
+            (int)$row['mode'],
+            (int)$row['created_at']
+        );
     }
 
     /**

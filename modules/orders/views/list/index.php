@@ -9,6 +9,7 @@ use app\modules\orders\dto\OrderSearchState;
 /** @var OrderListItem[] $orderItems */
 /** @var OrderSearchState $searchState */
 /** @var string $route */
+/** @var string $exportRoute */
 
 $this->title = Yii::t('app', 'Orders');
 
@@ -30,4 +31,9 @@ $this->title = Yii::t('app', 'Orders');
     'route' => $route,
     'routeParams' => $searchState,
     'pagination' => $ordersList->getPagination(),
+]) ?>
+
+<?= $this->render('@app/modules/orders/views/components/_saveResult', [
+    'route' => $exportRoute,
+    'searchState' => $searchState,
 ]) ?>

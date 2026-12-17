@@ -22,4 +22,11 @@ interface OrderRepositoryInterface
      * Возвращает количество заказов с учётом поискового запроса.
      */
     public function countOrders(OrderSearchCriteria $criteria): int;
+
+    /**
+     * Возвращает все заказы, подходящие под критерии, в виде итератора.
+     *
+     * @return iterable|OrderListRow[]
+     */
+    public function iterateOrders(OrderSearchCriteria $criteria, int $batchSize = 1000): iterable;
 }
