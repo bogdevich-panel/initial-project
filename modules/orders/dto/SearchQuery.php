@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace app\modules\orders\dto;
 
 use app\modules\orders\enums\OrderSearchField;
-use InvalidArgumentException;
+use app\modules\orders\exceptions\InvalidSearchQueryException;
 
 /**
  * Поисковый запрос: поле и значение поиска.
@@ -27,16 +27,17 @@ final class SearchQuery
      * @param string $field поле поиска
      * @param string $value значение поиска
      *
-     * @throws InvalidArgumentException
+     * @throws InvalidSearchQueryException
      */
     public function __construct(string $field, string $value)
     {
         if (!in_array($field, OrderSearchField::getValues(), true)) {
-            throw new InvalidArgumentException(sprintf('Неизвестное поле поиска: "%s".', $field));
+            throw new InvalidSearchQueryException(sprintf('Неизвестное поле поиска: "%s".', $field));
         }
 
+        $value = trim($value);
         if ($value === '') {
-            throw new InvalidArgumentException('Значение поиска не может быть пустым.');
+            throw new InvalidSearchQueryException('Значение поиска не может быть пустым.');
         }
 
         $this->field = $field;

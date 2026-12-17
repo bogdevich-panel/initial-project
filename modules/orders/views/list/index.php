@@ -1,10 +1,12 @@
 <?php declare(strict_types=1);
 
+use app\modules\orders\dto\OrderListItem;
 use app\modules\orders\dto\OrdersListResult;
 use app\modules\orders\dto\OrderSearchState;
 
 /** @var yii\web\View $this */
 /** @var OrdersListResult $ordersList */
+/** @var OrderListItem[] $orderItems */
 /** @var OrderSearchState $searchState */
 /** @var string $route */
 
@@ -18,7 +20,7 @@ $this->title = Yii::t('app', 'Orders');
 ]) ?>
 
 <?= $this->render('_ordersTable', [
-    'orders' => $ordersList->getOrders(),
+    'orders' => $orderItems,
     'serviceCountersCollection' => $ordersList->getServiceCounters(),
     'searchState' => $searchState,
     'route' => $route,

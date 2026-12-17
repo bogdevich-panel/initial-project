@@ -12,7 +12,7 @@ use InvalidArgumentException;
 final class OrdersListResult
 {
     /**
-     * @var OrderListItem[]
+     * @var OrderListRow[]
      */
     private $orders;
 
@@ -27,15 +27,15 @@ final class OrdersListResult
     private $pagination;
 
     /**
-     * @param OrderListItem[] $orders
+     * @param OrderListRow[] $orders
      * @param ServiceCounterCollection $serviceCounters
      * @param Pagination $pagination
      */
     public function __construct(array $orders, ServiceCounterCollection $serviceCounters, Pagination $pagination)
     {
         foreach ($orders as $order) {
-            if (!$order instanceof OrderListItem) {
-                throw new InvalidArgumentException('Ожидается экземпляр ' . OrderListItem::class . '.');
+            if (!$order instanceof OrderListRow) {
+                throw new InvalidArgumentException('Ожидается экземпляр ' . OrderListRow::class . '.');
             }
         }
 
@@ -45,7 +45,7 @@ final class OrdersListResult
     }
 
     /**
-     * @return OrderListItem[]
+     * @return OrderListRow[]
      */
     public function getOrders(): array
     {

@@ -6,11 +6,9 @@ namespace app\modules\orders\repositories;
 use app\modules\orders\dto\OrderListRow;
 use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\dto\SearchQuery;
-use app\modules\orders\dto\ServiceCounterCollection;
-use app\modules\orders\dto\ServiceCounterDto;
 use app\modules\orders\enums\OrderSearchField;
-use app\modules\orders\exceptions\InvalidSearchQueryException;
-use InvalidArgumentException;
+use LogicException;
+use yii\db\Connection;
 use yii\db\Query;
 
 /**
@@ -19,37 +17,16 @@ use yii\db\Query;
 class OrderRepository implements OrderRepositoryInterface
 {
     /**
-     * {@inheritdoc}
+     * @var Connection
      */
-    public function getServiceCounters(): ServiceCounterCollection
+    private $db;
+
+    /**
+     * @param Connection $db
+     */
+    public function __construct(Connection $db)
     {
-        // тут мы маппим описание сервисов и их каунтеры относительно количества заказов
-        // можно было бы одним запросом посчитать, но два отдельных маленьких запроса быстрее
-        // первый кандидат на кэширование, если по ТЗ у нас есть возможность отдавать данные с какой-то задержкой
-        // (на текущей задаче и текущем объеме внедрять кэш не стал)
-        $services = (new Query())
-            ->select(['id', 'name'])
-            ->from('{{%services}}')
-            ->indexBy('id')
-            ->all();
-
-        $counters = (new Query())
-            ->select(['count' => 'COUNT(*)'])
-            ->from('{{%orders}}')
-            ->groupBy('service_id')
-            ->indexBy('service_id')
-            ->column();
-
-        $serviceCounters = [];
-        foreach ($services as $id => $service) {
-            $serviceCounters[] = new ServiceCounterDto(
-                (int)$service['id'],
-                (string)$service['name'],
-                (int)($counters[$id] ?? 0)
-            );
-        }
-
-        return new ServiceCounterCollection($serviceCounters);
+        $this->db = $db;
     }
 
     /**
@@ -84,7 +61,7 @@ class OrderRepository implements OrderRepositoryInterface
             ->leftJoin(['u' => '{{%users}}'], 'u.id = o.user_id')
             ->leftJoin(['s' => '{{%services}}'], 's.id = o.service_id')
             ->orderBy(['o.id' => SORT_DESC])
-            ->all();
+            ->all($this->db);
 
         $orders = [];
         foreach ($rows as $row) {
@@ -110,7 +87,7 @@ class OrderRepository implements OrderRepositoryInterface
      */
     public function countOrders(OrderSearchCriteria $criteria): int
     {
-        return (int)$this->buildFilteredQuery($criteria)->count();
+        return (int)$this->buildFilteredQuery($criteria)->count('*', $this->db);
     }
 
     /**
@@ -146,14 +123,6 @@ class OrderRepository implements OrderRepositoryInterface
     private function applySearchQuery(Query $query, SearchQuery $searchQuery): void
     {
         $searchValue = $searchQuery->getValue();
-        if (trim($searchValue) === '') {
-            throw new InvalidSearchQueryException(
-                sprintf(
-                    'значение поиска по полю "%s" не содержит значимых символов.',
-                    $searchQuery->getField()
-                )
-            );
-        }
 
         switch ($searchQuery->getField()) {
             case OrderSearchField::ID:
@@ -166,7 +135,7 @@ class OrderRepository implements OrderRepositoryInterface
                 $this->applyUsernameSearch($query, $searchValue);
                 break;
             default:
-                throw new InvalidArgumentException(
+                throw new LogicException(
                     sprintf('Неизвестное поле поиска: "%s".', $searchQuery->getField())
                 );
         }
@@ -194,12 +163,7 @@ class OrderRepository implements OrderRepositoryInterface
     private function applyUsernameSearch(Query $query, string $searchValue): void
     {
         // разбиваем строку на токены по whitespace, чтобы иметь возможность искать штуки вроде Doe John, когда в базе John Doe
-        $tokens = preg_split('/\s+/', trim($searchValue), -1, PREG_SPLIT_NO_EMPTY);
-        if ($tokens === false || $tokens === []) {
-            throw new InvalidSearchQueryException(
-                sprintf('значение поиска по полю "%s" не содержит слов.', OrderSearchField::USERNAME)
-            );
-        }
+        $tokens = preg_split('/\s+/', $searchValue, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
         $userIdsQuery = (new Query())
             ->select('u.id')

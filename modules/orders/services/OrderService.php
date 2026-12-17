@@ -7,11 +7,8 @@ use app\dto\PageRequest;
 use app\dto\Pagination;
 use app\modules\orders\dto\OrdersListResult;
 use app\modules\orders\dto\OrderSearchCriteria;
-use app\modules\orders\dto\ServiceCounterCollection;
-use app\modules\orders\exceptions\InvalidSearchQueryException;
-use app\modules\orders\presenters\OrderListItemPresenter;
 use app\modules\orders\repositories\OrderRepositoryInterface;
-use Yii;
+use app\modules\orders\repositories\ServiceCounterRepositoryInterface;
 
 /**
  * Сервис заказов.
@@ -24,20 +21,20 @@ class OrderService implements OrderServiceInterface
     private $orderRepository;
 
     /**
-     * @var OrderListItemPresenter
+     * @var ServiceCounterRepositoryInterface
      */
-    private $orderListItemPresenter;
+    private $serviceCounterRepository;
 
     /**
      * @param OrderRepositoryInterface $orderRepository
-     * @param OrderListItemPresenter $orderListItemPresenter
+     * @param ServiceCounterRepositoryInterface $serviceCounterRepository
      */
     public function __construct(
         OrderRepositoryInterface $orderRepository,
-        OrderListItemPresenter $orderListItemPresenter
+        ServiceCounterRepositoryInterface $serviceCounterRepository
     ) {
         $this->orderRepository = $orderRepository;
-        $this->orderListItemPresenter = $orderListItemPresenter;
+        $this->serviceCounterRepository = $serviceCounterRepository;
     }
 
     /**
@@ -45,28 +42,17 @@ class OrderService implements OrderServiceInterface
      */
     public function getOrdersList(OrderSearchCriteria $criteria, PageRequest $pageRequest): OrdersListResult
     {
-        try {
-            $totalCount = $this->orderRepository->countOrders($criteria);
-            $pagination = new Pagination($pageRequest, $totalCount);
+        $totalCount = $this->orderRepository->countOrders($criteria);
+        $pagination = new Pagination($pageRequest, $totalCount);
 
-            $rows = $this->orderRepository->getOrdersPage(
-                $criteria,
-                $pagination->getPerPage(),
-                $pagination->getOffset()
-            );
-        } catch (InvalidSearchQueryException $e) {
-            Yii::warning(sprintf('Некорректный поисковый запрос: %s', $e->getMessage()), __METHOD__);
+        $rows = $this->orderRepository->getOrdersPage(
+            $criteria,
+            $pagination->getPerPage(),
+            $pagination->getOffset()
+        );
 
-            return new OrdersListResult(
-                [],
-                new ServiceCounterCollection(),
-                new Pagination($pageRequest, 0)
-            );
-        }
+        $serviceCounters = $this->serviceCounterRepository->getServiceCounters();
 
-        $serviceCounters = $this->orderRepository->getServiceCounters();
-        $orderItems = $this->orderListItemPresenter->presentMany($rows, $serviceCounters);
-
-        return new OrdersListResult($orderItems, $serviceCounters, $pagination);
+        return new OrdersListResult($rows, $serviceCounters, $pagination);
     }
 }

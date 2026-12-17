@@ -3,16 +3,16 @@ declare(strict_types=1);
 
 namespace app\modules\orders\forms;
 
-use app\modules\orders\dto\OrderSearchCriteria;
-use app\modules\orders\dto\OrderSearchState;
-use app\modules\orders\dto\SearchQuery;
 use app\modules\orders\enums\OrderMode;
 use app\modules\orders\enums\OrderSearchField;
 use app\modules\orders\enums\OrderStatus;
 use yii\base\Model;
 
 /**
- * Форма поиска и фильтрации заказов.
+ * Входная форма поиска и фильтрации заказов.
+ *
+ * Отвечает только за разбор и валидацию query-параметров.
+ * Сборка доменных DTO вынесена в OrderSearchAssembler.
  */
 class OrderSearchForm extends Model
 {
@@ -129,57 +129,5 @@ class OrderSearchForm extends Model
                 'skipOnEmpty' => true,
             ],
         ];
-    }
-
-    /**
-     * Строит состояние поиска для шаблонов из прошедших валидацию атрибутов.
-     */
-    public function toSearchState(): OrderSearchState
-    {
-        $status = $this->status === '' || $this->status === 'all' ? null : $this->status;
-        $serviceId = $this->service === null || $this->service === ''
-            ? null
-            : (int)$this->service;
-        $mode = $this->mode === '' ? null : $this->mode;
-        $searchValue = $this->searchValue === null || $this->searchValue === ''
-            ? null
-            : (string)$this->searchValue;
-
-        return new OrderSearchState(
-            $status,
-            $serviceId,
-            $mode,
-            $this->searchField,
-            $searchValue
-        );
-    }
-
-    /**
-     * Строит критерии запроса к репозиторию из прошедших валидацию атрибутов.
-     */
-    public function toSearchCriteria(): OrderSearchCriteria
-    {
-        $status = $this->status === null || $this->status === '' || $this->status === 'all'
-            ? null
-            : OrderStatus::fromSlug($this->status);
-
-        $serviceId = $this->service === null || $this->service === ''
-            ? null
-            : (int)$this->service;
-
-        $mode = $this->mode === null || $this->mode === ''
-            ? null
-            : OrderMode::fromSlug($this->mode);
-
-        $searchValue = $this->searchValue === null || $this->searchValue === ''
-            ? null
-            : (string)$this->searchValue;
-
-        return new OrderSearchCriteria(
-            $status !== null ? $status->getId() : null,
-            $serviceId,
-            $mode !== null ? $mode->getId() : null,
-            $searchValue === null ? null : new SearchQuery($this->searchField, $searchValue)
-        );
     }
 }
