@@ -4,7 +4,11 @@ declare(strict_types=1);
 use app\migrations\BaseMigration;
 
 /**
- * Миграция создания таблицы заказов с индексами и внешними ключами.
+ * Миграция создания таблицы заказов с индексами.
+ *
+ * Внешние ключи вынесены в отдельную миграцию
+ * m261217_130100_add_orders_foreign_keys, чтобы данные можно было
+ * залить до их создания.
  */
 class m261216_103001_create_orders_table extends BaseMigration
 {
@@ -25,31 +29,10 @@ class m261216_103001_create_orders_table extends BaseMigration
         $this->createIndex('idx_orders_service_id_id', '{{%orders}}', ['service_id', 'id']);
         $this->createIndex('idx_orders_user_id_id', '{{%orders}}', ['user_id', 'id']);
         $this->createIndex('idx_orders_mode_id', '{{%orders}}', ['mode', 'id']);
-
-        $this->addForeignKey(
-            'fk_orders_user_id',
-            '{{%orders}}',
-            'user_id',
-            '{{%users}}',
-            'id',
-            'RESTRICT',
-            'RESTRICT'
-        );
-        $this->addForeignKey(
-            'fk_orders_service_id',
-            '{{%orders}}',
-            'service_id',
-            '{{%services}}',
-            'id',
-            'RESTRICT',
-            'RESTRICT'
-        );
     }
 
     public function down(): void
     {
-        $this->dropForeignKey('fk_orders_service_id', '{{%orders}}');
-        $this->dropForeignKey('fk_orders_user_id', '{{%orders}}');
         $this->dropTable('{{%orders}}');
     }
 }

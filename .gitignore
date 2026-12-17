@@ -13,7 +13,7 @@ nbproject
 Thumbs.db
 
 # composer vendor dir
-/vendor
+/application/vendor
 
 # composer itself is not needed
 composer.phar
@@ -26,8 +26,8 @@ phpunit.phar
 # local phpunit config
 /phpunit.xml
 
-tests/_output/*
-tests/_support/_generated
+/application/tests/_output/*
+/application/tests/_support/_generated
 
 #vagrant folder
 /.vagrant

@@ -38,9 +38,9 @@ docker-compose down
 
 ### Миграции
 
-Накатить миграции:
+Накатить миграции, кроме миграции с внешними ключами (её нужно накатить после заливки данных, так как дамп вставляет записи не в порядке, удовлетворяющем FK):
 ```bash
-docker compose exec php ./yii migrate --interactive=0
+docker compose exec php ./application/yii migrate --interactive=0 --exclude='*add_orders_foreign_keys'
 ```
 
 Влить [данные](https://drive.google.com/file/d/1hC4ckALINe0rgfDyYpoZiZRZ30EpEwLn/view) в базу:
@@ -48,5 +48,10 @@ docker compose exec php ./yii migrate --interactive=0
 docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < test_db_data.sql
 ```
 где test_data.sql – путь к файлу с данными
+
+Накатить оставшуюся миграцию с внешними ключами:
+```bash
+docker compose exec php ./application/yii migrate --interactive=0
+```
 
 

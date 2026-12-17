@@ -15,6 +15,7 @@ $config = [
         '@bower' => '@vendor/bower-asset',
         '@npm'   => '@vendor/npm-asset',
         '@tests' => '@app/tests',
+        '@root' => dirname(__DIR__, 2),
     ],
     'components' => [
         'cache' => [
@@ -33,8 +34,8 @@ $config = [
     'params' => $params,
     'controllerMap' => [
         'migrate' => [
-            'class' => 'yii\console\controllers\MigrateController',
-            'migrationPath' => ['@app/migrations'],
+            'class' => 'app\commands\MigrateController',
+            'migrationPath' => ['@root/migrations'],
             'migrationTable' => '{{%migration}}',
         ],
     ],

@@ -45,4 +45,4 @@ if (!function_exists('env')) {
 }
 
 // Immutable: real environment variables take precedence over the .env file.
-Dotenv\Dotenv::createImmutable(dirname(__DIR__))->safeLoad();
+Dotenv\Dotenv::createImmutable(dirname(__DIR__, 2))->safeLoad();
