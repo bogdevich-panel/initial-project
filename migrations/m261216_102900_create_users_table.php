@@ -6,7 +6,7 @@ use app\migrations\BaseMigration;
 /**
  * Миграция создания таблицы пользователей
  */
-class m261216_103000_create_users_table extends BaseMigration
+class m261216_102900_create_users_table extends BaseMigration
 {
     public function up(): void
     {
