@@ -12,8 +12,8 @@ use app\modules\orders\forms\OrderSearchForm;
 use app\modules\orders\interfaces\OrderServiceInterface;
 use app\modules\orders\presenters\OrderExportPresenter;
 use app\modules\orders\presenters\OrderListItemPresenter;
+use app\services\ExceptionMessageTranslator;
 use yii\base\Module as BaseModule;
-use yii\data\Pagination;
 use yii\web\Controller;
 use yii\web\Request;
 use yii\web\Response;
@@ -50,6 +50,11 @@ class ListController extends Controller
     private $csvExportService;
 
     /**
+     * @var ExceptionMessageTranslator
+     */
+    private $exceptionMessageTranslator;
+
+    /**
      * @param string $id
      * @param BaseModule $module
      * @param OrderServiceInterface $orderService
@@ -57,6 +62,7 @@ class ListController extends Controller
      * @param OrderListItemPresenter $orderListItemPresenter
      * @param OrderExportPresenter $orderExportPresenter
      * @param CsvExportServiceInterface $csvExportService
+     * @param ExceptionMessageTranslator $exceptionMessageTranslator
      * @param array $config
      */
     public function __construct(
@@ -67,6 +73,7 @@ class ListController extends Controller
         OrderListItemPresenter $orderListItemPresenter,
         OrderExportPresenter $orderExportPresenter,
         CsvExportServiceInterface $csvExportService,
+        ExceptionMessageTranslator $exceptionMessageTranslator,
         array $config = []
     ) {
         $this->orderService = $orderService;
@@ -74,6 +81,7 @@ class ListController extends Controller
         $this->orderListItemPresenter = $orderListItemPresenter;
         $this->orderExportPresenter = $orderExportPresenter;
         $this->csvExportService = $csvExportService;
+        $this->exceptionMessageTranslator = $exceptionMessageTranslator;
         parent::__construct($id, $module, $config);
     }
 
@@ -92,13 +100,14 @@ class ListController extends Controller
         $searchForm = $this->createSearchForm($queryParams);
         $criteria = $this->createSearchCriteria($searchForm);
 
-        $pagination = new Pagination([
-            'defaultPageSize' => $this->module->getPerPage(),
-            'pageSizeLimit' => false,
-            'params' => $queryParams,
-        ]);
+        $pageParam = $queryParams['page'] ?? 1;
+        $page = is_scalar($pageParam) ? max(1, (int)$pageParam) : 1;
 
-        $ordersList = $this->orderService->getOrdersList($criteria, $pagination);
+        $ordersList = $this->orderService->getOrdersList(
+            $criteria,
+            $page,
+            $this->module->getPerPage()
+        );
 
         $orderItems = $this->orderListItemPresenter->presentMany(
             $ordersList->getOrders(),
@@ -154,7 +163,11 @@ class ListController extends Controller
                 throw new OrderSearchValidationException($searchForm->getFirstErrors());
             }
         } catch (OrderSearchValidationException $e) {
-            throw new UnprocessableEntityHttpException($e->getMessage(), 0, $e);
+            throw new UnprocessableEntityHttpException(
+                $this->exceptionMessageTranslator->translate($e),
+                0,
+                $e
+            );
         }
 
         return $searchForm;
@@ -174,7 +187,11 @@ class ListController extends Controller
         try {
             return $this->searchAssembler->toSearchCriteria($searchForm);
         } catch (InvalidSearchQueryException $e) {
-            throw new UnprocessableEntityHttpException($e->getMessage(), 0, $e);
+            throw new UnprocessableEntityHttpException(
+                $this->exceptionMessageTranslator->translate($e),
+                0,
+                $e
+            );
         }
     }
 }

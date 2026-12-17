@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\helpers;
 
+use app\exceptions\InvalidUrlParamsException;
 use app\interfaces\RouteParamsInterface;
 use InvalidArgumentException;
 use yii\helpers\Url;
@@ -32,9 +33,7 @@ class UrlHelper
         }
 
         if (!is_array($params)) {
-            throw new InvalidArgumentException(
-                'Ожидается массив параметров или экземпляр ' . RouteParamsInterface::class . '.'
-            );
+            throw new InvalidUrlParamsException(RouteParamsInterface::class);
         }
 
         $params = array_merge($params, $overrides);

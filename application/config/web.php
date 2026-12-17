@@ -61,6 +61,9 @@ $config = [
             'showScriptName' => false,
         ],
         'db' => $db,
+        'errorHandler' => [
+            'errorAction' => 'site/error',
+        ],
     ],
     'modules' => [
         'orders' => [

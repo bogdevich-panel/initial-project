@@ -3,9 +3,8 @@ declare(strict_types=1);
 
 namespace app\services;
 
+use app\exceptions\CsvExportException;
 use app\interfaces\CsvExportServiceInterface;
-use InvalidArgumentException;
-use RuntimeException;
 use yii\web\Response;
 
 /**
@@ -41,7 +40,7 @@ final class CsvExportService implements CsvExportServiceInterface
         $response->stream = static function () use ($headers, $rows): iterable {
             $handle = fopen('php://output', 'wb');
             if ($handle === false) {
-                throw new RuntimeException('Не удалось открыть выходной поток для формирования CSV.');
+                throw new CsvExportException(CsvExportException::KEY_OPEN_STREAM);
             }
 
             try {
@@ -49,7 +48,7 @@ final class CsvExportService implements CsvExportServiceInterface
 
                 foreach ($rows as $row) {
                     if (!is_array($row)) {
-                        throw new InvalidArgumentException('Строка CSV должна быть массивом значений.');
+                        throw new CsvExportException(CsvExportException::KEY_INVALID_ROW);
                     }
 
                     fputcsv($handle, $row, ',', '"');

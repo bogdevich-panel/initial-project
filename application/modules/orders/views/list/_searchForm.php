@@ -12,9 +12,6 @@ use yii\helpers\Html;
 $searchFormAction = UrlHelper::buildUrl($route, $searchState->withSearch(null, null));
 ?>
 <form class="form-inline" action="<?= Html::encode($searchFormAction) ?>" method="get">
-    <?php if ($searchState->getStatus() !== null): ?>
-        <input type="hidden" name="status" value="<?= Html::encode((string)$searchState->getStatus()) ?>">
-    <?php endif; ?>
     <div class="input-group">
         <input type="text" name="search[value]" class="form-control"
                value="<?= Html::encode((string)$searchState->getSearchValue()) ?>"

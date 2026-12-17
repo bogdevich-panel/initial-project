@@ -5,8 +5,8 @@ namespace app\modules\orders\repositories;
 
 use app\modules\orders\dto\OrderListRow;
 use app\modules\orders\dto\OrderSearchCriteria;
+use app\modules\orders\exceptions\InvalidBatchSizeException;
 use app\modules\orders\interfaces\OrderRepositoryInterface;
-use InvalidArgumentException;
 use yii\db\Connection;
 use yii\db\Query;
 
@@ -15,15 +15,12 @@ use yii\db\Query;
  */
 class OrderRepository implements OrderRepositoryInterface
 {
+    use BuildsOrderQueryTrait;
+
     /**
      * @var Connection
      */
     private $db;
-
-    /**
-     * @var OrderQueryBuilder
-     */
-    private $queryBuilder;
 
     /**
      * @var int
@@ -32,13 +29,11 @@ class OrderRepository implements OrderRepositoryInterface
 
     /**
      * @param Connection $db
-     * @param OrderQueryBuilder|null $queryBuilder
      * @param int $exportBatchSize
      */
-    public function __construct(Connection $db, ?OrderQueryBuilder $queryBuilder = null, int $exportBatchSize = 1000)
+    public function __construct(Connection $db, int $exportBatchSize = 1000)
     {
         $this->db = $db;
-        $this->queryBuilder = $queryBuilder !== null ? $queryBuilder : new OrderQueryBuilder();
         $this->exportBatchSize = $exportBatchSize;
     }
 
@@ -50,7 +45,7 @@ class OrderRepository implements OrderRepositoryInterface
         // читаем идентификаторы нужных для отображения заказов напрямую из индекса
         // это быстрее, чем offset по полной таблице (фуллскан и всё вот это вот)
         // (но всё ещё медленнее чем курсоры / next id)
-        $idsQuery = $this->queryBuilder->build($criteria)
+        $idsQuery = $this->buildOrderQuery($criteria)
             ->select('o.id')
             ->orderBy(['o.id' => SORT_DESC])
             ->limit($limit)
@@ -89,7 +84,7 @@ class OrderRepository implements OrderRepositoryInterface
      */
     public function countOrders(OrderSearchCriteria $criteria): int
     {
-        return (int)$this->queryBuilder->build($criteria)->count('*', $this->db);
+        return (int)$this->buildOrderQuery($criteria)->count('*', $this->db);
     }
 
     /**
@@ -99,13 +94,13 @@ class OrderRepository implements OrderRepositoryInterface
     {
         $batchSize = $batchSize !== null ? $batchSize : $this->exportBatchSize;
         if ($batchSize < 1) {
-            throw new InvalidArgumentException('Размер пакета должен быть положительным числом.');
+            throw new InvalidBatchSizeException();
         }
 
         $lastId = null;
 
         while (true) {
-            $query = $this->queryBuilder->build($criteria)
+            $query = $this->buildOrderQuery($criteria)
                 ->select([
                     'o.id',
                     'o.link',

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace app\modules\orders\dto;
 
-use InvalidArgumentException;
+use app\exceptions\InvalidInstanceException;
 use yii\data\Pagination;
 
 /**
@@ -45,7 +45,7 @@ final class OrdersListResult
     ) {
         foreach ($orders as $order) {
             if (!$order instanceof OrderListRow) {
-                throw new InvalidArgumentException('Ожидается экземпляр ' . OrderListRow::class . '.');
+                throw new InvalidInstanceException(OrderListRow::class);
             }
         }
 

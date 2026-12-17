@@ -28,30 +28,56 @@ cp .env.example .env
 
 Поднять окружение:
 ```bash
-docker-compose up -d
+docker compose up -d --build
 ```
 
 Погасить контейнеры:
 ```bash
-docker-compose down
+docker compose down
+```
+
+### Composer
+
+Зависимости не хранятся в репозитории, поэтому их нужно установить. Composer уже есть в PHP-образе, выполнить установку можно через контейнер:
+
+```bash
+docker compose run --rm --workdir /app/application php composer install --no-interaction --prefer-dist
+```
+
+Если Composer установлен локально, можно выполнить установку без Docker:
+
+```bash
+cd application && composer install --no-interaction --prefer-dist
 ```
 
 ### Миграции
+
+Структура БД создаётся миграциями (дамп с данными в репозиторий не входит).
 
 Накатить миграции, кроме миграции с внешними ключами (её нужно накатить после заливки данных, так как дамп вставляет записи не в порядке, удовлетворяющем FK):
 ```bash
 docker compose exec php ./application/yii migrate --interactive=0 --exclude='*add_orders_foreign_keys'
 ```
 
-Влить [данные](https://drive.google.com/file/d/1hC4ckALINe0rgfDyYpoZiZRZ30EpEwLn/view) в базу:
+Чтобы наполнить базу тестовыми данными, влить [данные](https://drive.google.com/file/d/1hC4ckALINe0rgfDyYpoZiZRZ30EpEwLn/view):
 ```bash
 docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < test_db_data.sql
 ```
-где test_data.sql – путь к файлу с данными
+где `test_db_data.sql` – путь к файлу с данными
 
 Накатить оставшуюся миграцию с внешними ключами:
 ```bash
 docker compose exec php ./application/yii migrate --interactive=0
 ```
+
+### Проверка
+
+После развертывания список заказов доступен по адресу:
+
+```
+http://localhost:${APP_PORT:-8000}/orders
+```
+
+Язык интерфейса задаётся переменной `APP_LANGUAGE` в `.env` (`en` или `ru`).
 
 

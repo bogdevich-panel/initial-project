@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\modules\orders\presenters;
 
+use app\exceptions\InvalidInstanceException;
 use app\modules\orders\dto\OrderListRow;
-use InvalidArgumentException;
 use yii\i18n\I18n;
 
 /**
@@ -80,7 +80,7 @@ final class OrderExportPresenter
     {
         foreach ($orders as $order) {
             if (!$order instanceof OrderListRow) {
-                throw new InvalidArgumentException('Ожидается экземпляр ' . OrderListRow::class . '.');
+                throw new InvalidInstanceException(OrderListRow::class);
             }
 
             $item = $this->orderListItemPresenter->present($order);

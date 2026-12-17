@@ -38,6 +38,11 @@ AppAsset::register($this);
 <?php $this->beginBody() ?>
 <?= $this->render('@app/views/components/_navbar') ?>
 <div class="container-fluid">
+    <?php if (!empty($this->params['exceptionMessage'])): ?>
+        <?= $this->render('@app/views/components/_exception', [
+            'message' => (string)$this->params['exceptionMessage'],
+        ]) ?>
+    <?php endif; ?>
     <?= $content ?>
 </div>
 <?php $this->endBody() ?>

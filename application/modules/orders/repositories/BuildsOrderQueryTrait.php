@@ -8,18 +8,20 @@ use app\modules\orders\dto\LinkSearchQuery;
 use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\dto\SearchQuery;
 use app\modules\orders\dto\UsernameSearchQuery;
-use LogicException;
+use app\modules\orders\exceptions\UnknownSearchQueryException;
 use yii\db\Query;
 
 /**
- * Строит запрос выборки заказов с учётом критериев поиска и фильтрации.
+ * Общая логика построения запроса выборки заказов с учётом критериев поиска и фильтрации.
+ *
+ * Используется репозиториями, которым нужна одинаковая фильтрация заказов.
  */
-final class OrderQueryBuilder
+trait BuildsOrderQueryTrait
 {
     /**
      * Возвращает отфильтрованный запрос заказов.
      */
-    public function build(OrderSearchCriteria $criteria): Query
+    private function buildOrderQuery(OrderSearchCriteria $criteria): Query
     {
         $query = (new Query())
             ->from(['o' => '{{%orders}}']);
@@ -63,7 +65,7 @@ final class OrderQueryBuilder
             return;
         }
 
-        throw new LogicException(sprintf('Неизвестный тип поискового запроса: "%s".', get_class($searchQuery)));
+        throw new UnknownSearchQueryException(get_class($searchQuery));
     }
 
     /**

@@ -30,4 +30,12 @@ return [
     // Date/time formats for Yii::$app->formatter (PHP date() syntax)
     'format.date' => 'm/d/Y',
     'format.time' => 'H:i:s',
+    // Exceptions and validation errors
+    'error.search.empty' => 'Search value cannot be empty.',
+    'error.search.too_long' => 'Search value must not exceed {max} characters.',
+    'error.search.id_invalid' => 'Order ID must be a positive integer.',
+    'error.search.unknown_field' => 'Unknown search field: "{field}".',
+    'error.search.no_words' => 'Search value for field "{field}" contains no words.',
+    'error.unknown_query' => 'Unknown search query type: "{class}".',
+    'error.batch_size' => 'Batch size must be a positive integer.',
 ];

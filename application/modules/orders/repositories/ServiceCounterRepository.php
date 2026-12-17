@@ -18,24 +18,29 @@ use yii\db\Query;
  */
 class ServiceCounterRepository implements ServiceCounterRepositoryInterface
 {
+    use BuildsOrderQueryTrait;
+
     /**
      * @var Connection
      */
     private $db;
 
     /**
-     * @var OrderQueryBuilder
+     * @var array<int, array<int, int>>|null совместные счётчики service_id => mode_id => count
      */
-    private $queryBuilder;
+    private $jointCounters;
+
+    /**
+     * @var OrderSearchCriteria|null критерии, для которых посчитаны jointCounters
+     */
+    private $jointCountersCriteria;
 
     /**
      * @param Connection $db
-     * @param OrderQueryBuilder|null $queryBuilder
      */
-    public function __construct(Connection $db, ?OrderQueryBuilder $queryBuilder = null)
+    public function __construct(Connection $db)
     {
         $this->db = $db;
-        $this->queryBuilder = $queryBuilder !== null ? $queryBuilder : new OrderQueryBuilder();
     }
 
     /**
@@ -53,20 +58,22 @@ class ServiceCounterRepository implements ServiceCounterRepositoryInterface
             ->indexBy('id')
             ->all($this->db);
 
-        // сам фильтр по сервису не учитываем, чтобы можно было переключаться между сервисами
-        $counters = $this->queryBuilder
-            ->build($criteria->withoutService())
-            ->select(['count' => 'COUNT(*)'])
-            ->groupBy('service_id')
-            ->indexBy('service_id')
-            ->column($this->db);
+        // сам фильтр по сервису не учитываем, чтобы можно было переключаться между сервисами;
+        // фильтр по режиму при этом учитываем вручную из совместных счётчиков
+        $modeFilter = $criteria->getMode();
+        $countsByService = [];
+        foreach ($this->getJointCounters($criteria) as $serviceId => $modeCounts) {
+            $countsByService[$serviceId] = $modeFilter !== null
+                ? ($modeCounts[$modeFilter] ?? 0)
+                : array_sum($modeCounts);
+        }
 
         $serviceCounters = [];
         foreach ($services as $id => $service) {
             $serviceCounters[] = new ServiceCounterDto(
                 (int)$service['id'],
                 (string)$service['name'],
-                (int)($counters[$id] ?? 0)
+                (int)($countsByService[(int)$id] ?? 0)
             );
         }
 
@@ -82,22 +89,64 @@ class ServiceCounterRepository implements ServiceCounterRepositoryInterface
      */
     public function getModeCounters(OrderSearchCriteria $criteria): ModeCounterCollection
     {
-        // сам фильтр по режиму не учитываем, чтобы можно было переключаться между режимами
-        $counters = $this->queryBuilder
-            ->build($criteria->withoutMode())
-            ->select(['count' => 'COUNT(*)'])
-            ->groupBy('mode')
-            ->indexBy('mode')
-            ->column($this->db);
+        $countsByMode = [];
+        foreach (OrderMode::values() as $modeId) {
+            $countsByMode[(int)$modeId] = 0;
+        }
+
+        // сам фильтр по режиму не учитываем, чтобы можно было переключаться между режимами;
+        // фильтр по сервису при этом учитываем вручную из совместных счётчиков
+        $serviceFilter = $criteria->getServiceId();
+        foreach ($this->getJointCounters($criteria) as $serviceId => $modeCounts) {
+            if ($serviceFilter !== null && $serviceId !== $serviceFilter) {
+                continue;
+            }
+
+            foreach ($modeCounts as $modeId => $count) {
+                if (isset($countsByMode[$modeId])) {
+                    $countsByMode[$modeId] += $count;
+                }
+            }
+        }
 
         $modeCounters = [];
-        foreach (OrderMode::values() as $modeId) {
-            $modeCounters[] = new ModeCounterDto(
-                (int)$modeId,
-                (int)($counters[$modeId] ?? 0)
-            );
+        foreach ($countsByMode as $modeId => $count) {
+            $modeCounters[] = new ModeCounterDto($modeId, $count);
         }
 
         return new ModeCounterCollection($modeCounters);
+    }
+
+    /**
+     * Возвращает совместные счётчики по сервисам и режимам без учёта фильтров
+     * по сервису и режиму (остальные фильтры и поиск учитываются).
+     *
+     * @return array<int, array<int, int>> service_id => mode_id => count
+     */
+    private function getJointCounters(OrderSearchCriteria $criteria): array
+    {
+        if ($this->jointCounters !== null && $this->jointCountersCriteria === $criteria) {
+            return $this->jointCounters;
+        }
+
+        $rows = $this->buildOrderQuery($criteria->withoutServiceAndMode())
+            ->select(['service_id', 'mode', 'count' => 'COUNT(*)'])
+            ->groupBy(['service_id', 'mode'])
+            ->all($this->db);
+
+        $jointCounters = [];
+        foreach ($rows as $row) {
+            $serviceId = (int)$row['service_id'];
+            $modeId = (int)$row['mode'];
+            if (!isset($jointCounters[$serviceId])) {
+                $jointCounters[$serviceId] = [];
+            }
+            $jointCounters[$serviceId][$modeId] = (int)$row['count'];
+        }
+
+        $this->jointCounters = $jointCounters;
+        $this->jointCountersCriteria = $criteria;
+
+        return $jointCounters;
     }
 }

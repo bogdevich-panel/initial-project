@@ -3,9 +3,9 @@ declare(strict_types=1);
 
 namespace app\modules\orders\dto;
 
+use app\exceptions\InvalidInstanceException;
 use ArrayIterator;
 use Countable;
-use InvalidArgumentException;
 use IteratorAggregate;
 use Traversable;
 
@@ -28,7 +28,7 @@ final class ServiceCounterCollection implements IteratorAggregate, Countable
     {
         foreach ($items as $item) {
             if (!$item instanceof ServiceCounterDto) {
-                throw new InvalidArgumentException('Ожидается экземпляр ' . ServiceCounterDto::class . '.');
+                throw new InvalidInstanceException(ServiceCounterDto::class);
             }
 
             $this->items[$item->getId()] = $item;

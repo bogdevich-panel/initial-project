@@ -41,7 +41,10 @@ abstract class SearchQuery
             case OrderSearchField::USERNAME:
                 return new UsernameSearchQuery($value);
             default:
-                throw new InvalidSearchQueryException(sprintf('Неизвестное поле поиска: "%s".', $field));
+                throw new InvalidSearchQueryException(
+                    InvalidSearchQueryException::KEY_UNKNOWN_FIELD,
+                    ['field' => $field]
+                );
         }
     }
 
@@ -54,12 +57,13 @@ abstract class SearchQuery
     {
         $value = trim($value);
         if ($value === '') {
-            throw new InvalidSearchQueryException('Значение поиска не может быть пустым.');
+            throw new InvalidSearchQueryException(InvalidSearchQueryException::KEY_EMPTY_VALUE);
         }
 
         if (mb_strlen($value, 'UTF-8') > self::MAX_VALUE_LENGTH) {
             throw new InvalidSearchQueryException(
-                sprintf('Значение поиска не должно превышать %d символов.', self::MAX_VALUE_LENGTH)
+                InvalidSearchQueryException::KEY_TOO_LONG,
+                ['max' => self::MAX_VALUE_LENGTH]
             );
         }
 

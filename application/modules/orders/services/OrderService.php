@@ -40,9 +40,14 @@ class OrderService implements OrderServiceInterface
     /**
      * {@inheritdoc}
      */
-    public function getOrdersList(OrderSearchCriteria $criteria, Pagination $pagination): OrdersListResult
+    public function getOrdersList(OrderSearchCriteria $criteria, int $page, int $perPage): OrdersListResult
     {
-        $pagination->totalCount = $this->orderRepository->countOrders($criteria);
+        $pagination = new Pagination([
+            'defaultPageSize' => $perPage,
+            'pageSizeLimit' => false,
+            'totalCount' => $this->orderRepository->countOrders($criteria),
+        ]);
+        $pagination->setPage($page - 1, true);
 
         $rows = $this->orderRepository->getOrdersPage(
             $criteria,

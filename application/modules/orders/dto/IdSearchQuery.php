@@ -25,16 +25,16 @@ final class IdSearchQuery extends SearchQuery
     {
         $value = trim($value);
         if ($value === '') {
-            throw new InvalidSearchQueryException('Значение поиска не может быть пустым.');
+            throw new InvalidSearchQueryException(InvalidSearchQueryException::KEY_EMPTY_VALUE);
         }
 
         if (!preg_match('/^[1-9]\d*$/', $value)) {
-            throw new InvalidSearchQueryException('Идентификатор заказа должен быть положительным целым числом.');
+            throw new InvalidSearchQueryException(InvalidSearchQueryException::KEY_ID_INVALID);
         }
 
         $id = (int)$value;
         if ((string)$id !== $value) {
-            throw new InvalidSearchQueryException('Идентификатор заказа должен быть положительным целым числом.');
+            throw new InvalidSearchQueryException(InvalidSearchQueryException::KEY_ID_INVALID);
         }
 
         $this->id = $id;

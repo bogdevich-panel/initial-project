@@ -18,7 +18,6 @@ return [
     OrderRepositoryInterface::class => static function (): OrderRepository {
         return new OrderRepository(
             Yii::$app->db,
-            null,
             (int)Yii::$app->params['ordersExportBatchSize']
         );
     },

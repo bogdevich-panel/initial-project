@@ -32,6 +32,26 @@ class OrderListItemPresenter
     private $language;
 
     /**
+     * @var string формат даты в синтаксисе PHP date()
+     */
+    private $dateFormat;
+
+    /**
+     * @var string формат времени в синтаксисе PHP date()
+     */
+    private $timeFormat;
+
+    /**
+     * @var array<int, string> подписи статусов по идентификатору
+     */
+    private $statusLabels = [];
+
+    /**
+     * @var array<int, string> подписи режимов по идентификатору
+     */
+    private $modeLabels = [];
+
+    /**
      * @param Formatter $formatter
      * @param I18n $i18n
      * @param string $language
@@ -41,6 +61,17 @@ class OrderListItemPresenter
         $this->formatter = $formatter;
         $this->i18n = $i18n;
         $this->language = $language;
+
+        $this->dateFormat = 'php:' . $this->translate('format.date');
+        $this->timeFormat = 'php:' . $this->translate('format.time');
+
+        foreach (OrderStatus::all() as $status) {
+            $this->statusLabels[(int)$status->getId()] = $this->translate($status->getLabelKey());
+        }
+
+        foreach (OrderMode::all() as $mode) {
+            $this->modeLabels[(int)$mode->getId()] = $this->translate($mode->getLabelKey());
+        }
     }
 
     /**
@@ -67,14 +98,9 @@ class OrderListItemPresenter
      */
     public function present(OrderListRow $order, ?ServiceCounterCollection $serviceCounters = null): OrderListItem
     {
-        $dateFormat = 'php:' . $this->translate('format.date');
-        $timeFormat = 'php:' . $this->translate('format.time');
-
         $serviceCounter = $serviceCounters !== null
             ? $serviceCounters->getByServiceId($order->getServiceId())
             : null;
-        $status = OrderStatus::fromId($order->getStatus());
-        $mode = OrderMode::fromId($order->getMode());
         $serviceName = $order->getServiceName();
 
         return new OrderListItem(
@@ -84,10 +110,10 @@ class OrderListItemPresenter
             $order->getQuantity(),
             $serviceName,
             $serviceCounter !== null ? $serviceCounter->getCount() : 0,
-            $status !== null ? $this->translate($status->getLabelKey()) : '',
-            $mode !== null ? $this->translate($mode->getLabelKey()) : '',
-            (string)$this->formatter->asDate($order->getCreatedAt(), $dateFormat),
-            (string)$this->formatter->asTime($order->getCreatedAt(), $timeFormat)
+            $this->statusLabels[$order->getStatus()] ?? '',
+            $this->modeLabels[$order->getMode()] ?? '',
+            (string)$this->formatter->asDate($order->getCreatedAt(), $this->dateFormat),
+            (string)$this->formatter->asTime($order->getCreatedAt(), $this->timeFormat)
         );
     }
 

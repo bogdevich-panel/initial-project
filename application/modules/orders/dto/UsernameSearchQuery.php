@@ -29,7 +29,8 @@ final class UsernameSearchQuery extends SearchQuery
         $tokens = preg_split('/\s+/u', $value, -1, PREG_SPLIT_NO_EMPTY);
         if ($tokens === false || $tokens === []) {
             throw new InvalidSearchQueryException(
-                sprintf('значение поиска по полю "%s" не содержит слов.', OrderSearchField::USERNAME)
+                InvalidSearchQueryException::KEY_NO_WORDS,
+                ['field' => OrderSearchField::USERNAME]
             );
         }
 

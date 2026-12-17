@@ -30,4 +30,12 @@ return [
     // Date/time formats for Yii::$app->formatter (PHP date() syntax)
     'format.date' => 'd.m.Y',
     'format.time' => 'H:i:s',
+    // Exceptions and validation errors
+    'error.search.empty' => 'Значение поиска не может быть пустым.',
+    'error.search.too_long' => 'Значение поиска не должно превышать {max} символов.',
+    'error.search.id_invalid' => 'Идентификатор заказа должен быть положительным целым числом.',
+    'error.search.unknown_field' => 'Неизвестное поле поиска: "{field}".',
+    'error.search.no_words' => 'Значение поиска по полю "{field}" не содержит слов.',
+    'error.unknown_query' => 'Неизвестный тип поискового запроса: "{class}".',
+    'error.batch_size' => 'Размер пакета должен быть положительным числом.',
 ];

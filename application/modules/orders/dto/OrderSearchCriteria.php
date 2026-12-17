@@ -79,18 +79,14 @@ final class OrderSearchCriteria
     }
 
     /**
-     * Возвращает критерии без фильтра по сервису.
+     * Возвращает критерии без фильтров по сервису и режиму.
+     *
+     * Используется для получения совместных счётчиков по сервисам и режимам:
+     * оба фильтра игнорируются, чтобы из одного результата можно было посчитать
+     * счётчики с учётом любого из выбранных фильтров.
      */
-    public function withoutService(): self
+    public function withoutServiceAndMode(): self
     {
-        return new self($this->status, null, $this->mode, $this->searchQuery);
-    }
-
-    /**
-     * Возвращает критерии без фильтра по режиму.
-     */
-    public function withoutMode(): self
-    {
-        return new self($this->status, $this->serviceId, null, $this->searchQuery);
+        return new self($this->status, null, null, $this->searchQuery);
     }
 }
