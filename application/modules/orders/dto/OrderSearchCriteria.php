@@ -77,4 +77,20 @@ final class OrderSearchCriteria
     {
         return $this->searchQuery;
     }
+
+    /**
+     * Возвращает критерии без фильтра по сервису.
+     */
+    public function withoutService(): self
+    {
+        return new self($this->status, null, $this->mode, $this->searchQuery);
+    }
+
+    /**
+     * Возвращает критерии без фильтра по режиму.
+     */
+    public function withoutMode(): self
+    {
+        return new self($this->status, $this->serviceId, null, $this->searchQuery);
+    }
 }

@@ -136,7 +136,7 @@ class ListController extends Controller
         $criteria = $this->createSearchCriteria($searchForm);
 
         $orders = $this->orderExportService->getOrdersForExport($criteria);
-        $serviceCounters = $this->orderExportService->getServiceCounters();
+        $serviceCounters = $this->orderExportService->getServiceCounters($criteria);
 
         return $this->csvExportService->createResponse(
             $this->orderExportService->getFileName(),

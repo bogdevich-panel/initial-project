@@ -23,6 +23,7 @@ $this->title = Yii::t('app', 'nav.orders');
 <?= $this->render('_ordersTable', [
     'orders' => $orderItems,
     'serviceCountersCollection' => $ordersList->getServiceCounters(),
+    'modeCountersCollection' => $ordersList->getModeCounters(),
     'searchState' => $searchState,
     'route' => $route,
 ]) ?>

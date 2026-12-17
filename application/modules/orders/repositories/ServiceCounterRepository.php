@@ -3,13 +3,17 @@ declare(strict_types=1);
 
 namespace app\modules\orders\repositories;
 
+use app\modules\orders\dto\ModeCounterCollection;
+use app\modules\orders\dto\ModeCounterDto;
+use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\dto\ServiceCounterCollection;
 use app\modules\orders\dto\ServiceCounterDto;
+use app\modules\orders\enums\OrderMode;
 use yii\db\Connection;
 use yii\db\Query;
 
 /**
- * Репозиторий счётчиков заказов по сервисам.
+ * Репозиторий счётчиков заказов по сервисам и режимам.
  */
 class ServiceCounterRepository implements ServiceCounterRepositoryInterface
 {
@@ -19,17 +23,24 @@ class ServiceCounterRepository implements ServiceCounterRepositoryInterface
     private $db;
 
     /**
-     * @param Connection $db
+     * @var OrderQueryBuilder
      */
-    public function __construct(Connection $db)
+    private $queryBuilder;
+
+    /**
+     * @param Connection $db
+     * @param OrderQueryBuilder|null $queryBuilder
+     */
+    public function __construct(Connection $db, ?OrderQueryBuilder $queryBuilder = null)
     {
         $this->db = $db;
+        $this->queryBuilder = $queryBuilder !== null ? $queryBuilder : new OrderQueryBuilder();
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getServiceCounters(): ServiceCounterCollection
+    public function getServiceCounters(OrderSearchCriteria $criteria): ServiceCounterCollection
     {
         // тут мы маппим описание сервисов и их каунтеры относительно количества заказов
         // можно было бы одним запросом посчитать, но два отдельных маленьких запроса быстрее
@@ -41,9 +52,10 @@ class ServiceCounterRepository implements ServiceCounterRepositoryInterface
             ->indexBy('id')
             ->all($this->db);
 
-        $counters = (new Query())
+        // сам фильтр по сервису не учитываем, чтобы можно было переключаться между сервисами
+        $counters = $this->queryBuilder
+            ->build($criteria->withoutService())
             ->select(['count' => 'COUNT(*)'])
-            ->from('{{%orders}}')
             ->groupBy('service_id')
             ->indexBy('service_id')
             ->column($this->db);
@@ -57,6 +69,34 @@ class ServiceCounterRepository implements ServiceCounterRepositoryInterface
             );
         }
 
+        usort($serviceCounters, static function (ServiceCounterDto $a, ServiceCounterDto $b): int {
+            return $b->getCount() <=> $a->getCount() ?: $a->getId() <=> $b->getId();
+        });
+
         return new ServiceCounterCollection($serviceCounters);
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function getModeCounters(OrderSearchCriteria $criteria): ModeCounterCollection
+    {
+        // сам фильтр по режиму не учитываем, чтобы можно было переключаться между режимами
+        $counters = $this->queryBuilder
+            ->build($criteria->withoutMode())
+            ->select(['count' => 'COUNT(*)'])
+            ->groupBy('mode')
+            ->indexBy('mode')
+            ->column($this->db);
+
+        $modeCounters = [];
+        foreach (OrderMode::values() as $modeId) {
+            $modeCounters[] = new ModeCounterDto(
+                (int)$modeId,
+                (int)($counters[$modeId] ?? 0)
+            );
+        }
+
+        return new ModeCounterCollection($modeCounters);
     }
 }

@@ -66,9 +66,10 @@ class OrderService implements OrderServiceInterface
                     $pagination->getOffset()
                 );
 
-                $serviceCounters = $this->serviceCounterRepository->getServiceCounters();
+                $serviceCounters = $this->serviceCounterRepository->getServiceCounters($criteria);
+                $modeCounters = $this->serviceCounterRepository->getModeCounters($criteria);
 
-                return new OrdersListResult($rows, $serviceCounters, $pagination);
+                return new OrdersListResult($rows, $serviceCounters, $pagination, $modeCounters);
             }
         );
     }
@@ -84,8 +85,8 @@ class OrderService implements OrderServiceInterface
     /**
      * {@inheritdoc}
      */
-    public function getServiceCounters(): ServiceCounterCollection
+    public function getServiceCounters(OrderSearchCriteria $criteria): ServiceCounterCollection
     {
-        return $this->serviceCounterRepository->getServiceCounters();
+        return $this->serviceCounterRepository->getServiceCounters($criteria);
     }
 }

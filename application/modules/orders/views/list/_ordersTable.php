@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 
 use app\modules\orders\dto\OrderListItem;
+use app\modules\orders\dto\ModeCounterCollection;
 use app\modules\orders\dto\OrderSearchState;
 use app\modules\orders\dto\ServiceCounterCollection;
 use yii\helpers\Html;
@@ -8,6 +9,7 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var OrderListItem[] $orders */
 /** @var ServiceCounterCollection $serviceCountersCollection */
+/** @var ModeCounterCollection $modeCountersCollection */
 /** @var string $route */
 /** @var OrderSearchState $searchState */
 
@@ -29,6 +31,7 @@ use yii\helpers\Html;
         <th><?= Yii::t('orders', 'column.status') ?></th>
         <th class="dropdown-th">
             <?= $this->render('_modeFilter', [
+                'modeCountersCollection' => $modeCountersCollection,
                 'searchState' => $searchState,
                 'route' => $route,
             ]) ?>

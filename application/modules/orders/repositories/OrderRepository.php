@@ -3,14 +3,9 @@ declare(strict_types=1);
 
 namespace app\modules\orders\repositories;
 
-use app\modules\orders\dto\IdSearchQuery;
-use app\modules\orders\dto\LinkSearchQuery;
 use app\modules\orders\dto\OrderListRow;
 use app\modules\orders\dto\OrderSearchCriteria;
-use app\modules\orders\dto\SearchQuery;
-use app\modules\orders\dto\UsernameSearchQuery;
 use InvalidArgumentException;
-use LogicException;
 use yii\db\Connection;
 use yii\db\Query;
 
@@ -25,11 +20,18 @@ class OrderRepository implements OrderRepositoryInterface
     private $db;
 
     /**
-     * @param Connection $db
+     * @var OrderQueryBuilder
      */
-    public function __construct(Connection $db)
+    private $queryBuilder;
+
+    /**
+     * @param Connection $db
+     * @param OrderQueryBuilder|null $queryBuilder
+     */
+    public function __construct(Connection $db, ?OrderQueryBuilder $queryBuilder = null)
     {
         $this->db = $db;
+        $this->queryBuilder = $queryBuilder !== null ? $queryBuilder : new OrderQueryBuilder();
     }
 
     /**
@@ -40,7 +42,7 @@ class OrderRepository implements OrderRepositoryInterface
         // читаем идентификаторы нужных для отображения заказов напрямую из индекса
         // это быстрее, чем offset по полной таблице (фуллскан и всё вот это вот)
         // (но всё ещё медленнее чем курсоры / next id)
-        $idsQuery = $this->buildFilteredQuery($criteria)
+        $idsQuery = $this->queryBuilder->build($criteria)
             ->select('o.id')
             ->orderBy(['o.id' => SORT_DESC])
             ->limit($limit)
@@ -79,7 +81,7 @@ class OrderRepository implements OrderRepositoryInterface
      */
     public function countOrders(OrderSearchCriteria $criteria): int
     {
-        return (int)$this->buildFilteredQuery($criteria)->count('*', $this->db);
+        return (int)$this->queryBuilder->build($criteria)->count('*', $this->db);
     }
 
     /**
@@ -94,7 +96,7 @@ class OrderRepository implements OrderRepositoryInterface
         $lastId = null;
 
         while (true) {
-            $query = $this->buildFilteredQuery($criteria)
+            $query = $this->queryBuilder->build($criteria)
                 ->select([
                     'o.id',
                     'o.link',
@@ -153,97 +155,5 @@ class OrderRepository implements OrderRepositoryInterface
             (int)$row['mode'],
             (int)$row['created_at']
         );
-    }
-
-    /**
-     * Строит отфильтрованный запрос заказов по критериям поиска.
-     */
-    private function buildFilteredQuery(OrderSearchCriteria $criteria): Query
-    {
-        $query = (new Query())
-            ->from(['o' => '{{%orders}}']);
-
-        if ($criteria->getStatus() !== null) {
-            $query->andWhere(['o.status' => $criteria->getStatus()]);
-        }
-
-        if ($criteria->getServiceId() !== null) {
-            $query->andWhere(['o.service_id' => $criteria->getServiceId()]);
-        }
-
-        if ($criteria->getMode() !== null) {
-            $query->andWhere(['o.mode' => $criteria->getMode()]);
-        }
-
-        if ($criteria->getSearchQuery() !== null) {
-            $this->applySearchQuery($query, $criteria->getSearchQuery());
-        }
-
-        return $query;
-    }
-
-    /**
-     * Применяет поисковый запрос к выборке.
-     */
-    private function applySearchQuery(Query $query, SearchQuery $searchQuery): void
-    {
-        if ($searchQuery instanceof IdSearchQuery) {
-            $this->applyIdSearch($query, $searchQuery->getId());
-            return;
-        }
-
-        if ($searchQuery instanceof LinkSearchQuery) {
-            $this->applyLinkSearch($query, $searchQuery->getLink());
-            return;
-        }
-
-        if ($searchQuery instanceof UsernameSearchQuery) {
-            $this->applyUsernameSearch($query, $searchQuery->getTokens());
-            return;
-        }
-
-        throw new LogicException(sprintf('Неизвестный тип поискового запроса: "%s".', get_class($searchQuery)));
-    }
-
-    /**
-     * Поиск по идентификатору заказа.
-     */
-    private function applyIdSearch(Query $query, int $id): void
-    {
-        $query->andWhere(['o.id' => $id]);
-    }
-
-    /**
-     * Поиск по ссылке.
-     */
-    private function applyLinkSearch(Query $query, string $link): void
-    {
-        $query->andWhere(['like', 'o.link', $link]);
-    }
-
-    /**
-     * Ищет заказы по имени или фамилии пользователя.
-     *
-     * @param string[] $tokens
-     */
-    private function applyUsernameSearch(Query $query, array $tokens): void
-    {
-        // тут не стал упарываться с fulltext
-        // по хорошему надо либо fulltext и поиск по словам; либо триграммы делать; либо sphinx / аналоги прикручивать
-        // (со ссылками так же)
-        // иначе на больших объемах данных будет тормозить
-        $userIdsQuery = (new Query())
-            ->select('u.id')
-            ->from(['u' => '{{%users}}']);
-
-        foreach ($tokens as $token) {
-            $userIdsQuery->andWhere([
-                'or',
-                ['like', 'u.first_name', $token],
-                ['like', 'u.last_name', $token],
-            ]);
-        }
-
-        $query->andWhere(['in', 'o.user_id', $userIdsQuery]);
     }
 }

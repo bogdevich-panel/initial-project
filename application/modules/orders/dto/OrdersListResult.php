@@ -22,6 +22,11 @@ final class OrdersListResult
     private $serviceCounters;
 
     /**
+     * @var ModeCounterCollection
+     */
+    private $modeCounters;
+
+    /**
      * @var Pagination
      */
     private $pagination;
@@ -30,9 +35,14 @@ final class OrdersListResult
      * @param OrderListRow[] $orders
      * @param ServiceCounterCollection $serviceCounters
      * @param Pagination $pagination
+     * @param ModeCounterCollection|null $modeCounters
      */
-    public function __construct(array $orders, ServiceCounterCollection $serviceCounters, Pagination $pagination)
-    {
+    public function __construct(
+        array $orders,
+        ServiceCounterCollection $serviceCounters,
+        Pagination $pagination,
+        ?ModeCounterCollection $modeCounters = null
+    ) {
         foreach ($orders as $order) {
             if (!$order instanceof OrderListRow) {
                 throw new InvalidArgumentException('Ожидается экземпляр ' . OrderListRow::class . '.');
@@ -42,6 +52,7 @@ final class OrdersListResult
         $this->orders = $orders;
         $this->serviceCounters = $serviceCounters;
         $this->pagination = $pagination;
+        $this->modeCounters = $modeCounters !== null ? $modeCounters : new ModeCounterCollection();
     }
 
     /**
@@ -58,6 +69,14 @@ final class OrdersListResult
     public function getServiceCounters(): ServiceCounterCollection
     {
         return $this->serviceCounters;
+    }
+
+    /**
+     * @return ModeCounterCollection
+     */
+    public function getModeCounters(): ModeCounterCollection
+    {
+        return $this->modeCounters;
     }
 
     /**

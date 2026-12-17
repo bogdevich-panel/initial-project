@@ -43,8 +43,8 @@ final class OrderExportService implements OrderExportServiceInterface
     /**
      * {@inheritdoc}
      */
-    public function getServiceCounters(): ServiceCounterCollection
+    public function getServiceCounters(OrderSearchCriteria $criteria): ServiceCounterCollection
     {
-        return $this->orderService->getServiceCounters();
+        return $this->orderService->getServiceCounters($criteria);
     }
 }

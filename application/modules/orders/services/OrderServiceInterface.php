@@ -27,7 +27,7 @@ interface OrderServiceInterface
     public function getOrdersForExport(OrderSearchCriteria $criteria): iterable;
 
     /**
-     * Возвращает счётчики заказов по сервисам.
+     * Возвращает счётчики заказов по сервисам с учётом фильтров и поиска.
      */
-    public function getServiceCounters(): ServiceCounterCollection;
+    public function getServiceCounters(OrderSearchCriteria $criteria): ServiceCounterCollection;
 }
