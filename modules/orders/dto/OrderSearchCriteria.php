@@ -4,9 +4,9 @@ declare(strict_types=1);
 namespace app\modules\orders\dto;
 
 /**
- * DTO поискового запроса заказов.
+ * Критерии поиска и фильтрации заказов для запроса к репозиторию.
  */
-class OrderSearchRequestDto
+final class OrderSearchCriteria
 {
     /**
      * @var int|null
@@ -24,34 +24,26 @@ class OrderSearchRequestDto
     private $mode;
 
     /**
-     * @var string|null
+     * @var SearchQuery|null
      */
-    private $searchField;
-
-    /**
-     * @var string|null
-     */
-    private $searchValue;
+    private $searchQuery;
 
     /**
      * @param int|null $status
      * @param int|null $serviceId
      * @param int|null $mode
-     * @param string|null $searchField
-     * @param string|null $searchValue
+     * @param SearchQuery|null $searchQuery
      */
     public function __construct(
         ?int $status = null,
         ?int $serviceId = null,
         ?int $mode = null,
-        ?string $searchField = null,
-        ?string $searchValue = null
+        ?SearchQuery $searchQuery = null
     ) {
         $this->status = $status;
         $this->serviceId = $serviceId;
         $this->mode = $mode;
-        $this->searchField = $searchField;
-        $this->searchValue = $searchValue;
+        $this->searchQuery = $searchQuery;
     }
 
     /**
@@ -79,18 +71,10 @@ class OrderSearchRequestDto
     }
 
     /**
-     * @return string|null
+     * @return SearchQuery|null
      */
-    public function getSearchField(): ?string
+    public function getSearchQuery(): ?SearchQuery
     {
-        return $this->searchField;
-    }
-
-    /**
-     * @return string|null
-     */
-    public function getSearchValue(): ?string
-    {
-        return $this->searchValue;
+        return $this->searchQuery;
     }
 }

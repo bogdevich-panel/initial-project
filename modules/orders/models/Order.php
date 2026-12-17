@@ -50,35 +50,6 @@ class Order extends ActiveRecord
     }
 
     /**
-     * {@inheritdoc}
-     */
-    public function attributeLabels(): array
-    {
-        return [
-            'id' => 'ID',
-            'user_id' => 'Пользователь',
-            'link' => 'Ссылка',
-            'quantity' => 'Количество',
-            'service_id' => 'Сервис',
-            'status' => 'Статус',
-            'created_at' => 'Дата создания',
-            'mode' => 'Режим',
-        ];
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function beforeSave($insert): bool
-    {
-        if ($insert && !$this->created_at) {
-            $this->created_at = time();
-        }
-
-        return parent::beforeSave($insert);
-    }
-
-    /**
      * @return ActiveQuery
      */
     public function getUser(): ActiveQuery

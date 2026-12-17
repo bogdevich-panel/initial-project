@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\modules\orders\services;
 
-use app\modules\orders\collections\ServiceCounterCollection;
-use app\modules\orders\dto\OrderSearchRequestDto;
+use app\modules\orders\dto\OrderSearchCriteria;
+use app\modules\orders\dto\ServiceCounterCollection;
 use app\modules\orders\models\Order;
 
 /**
@@ -20,12 +20,12 @@ interface OrderServiceInterface
     /**
      * Возвращает счетчик заказов с учётом фильтров и поиска.
      */
-    public function getOrdersTotalCounter(OrderSearchRequestDto $request): int;
+    public function getOrdersTotalCounter(OrderSearchCriteria $criteria): int;
 
     /**
      * Возвращает список заказов с пользователями и сервисами.
      *
      * @return Order[]
      */
-    public function getOrders(OrderSearchRequestDto $request, int $limit = 100): array;
+    public function getOrders(OrderSearchCriteria $criteria, int $limit = 100): array;
 }

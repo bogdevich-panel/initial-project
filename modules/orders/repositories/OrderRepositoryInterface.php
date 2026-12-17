@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace app\modules\orders\repositories;
 
-use app\modules\orders\dto\OrderSearchRequestDto;
+use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\dto\ServiceCounterDto;
 use app\modules\orders\models\Order;
 
@@ -24,10 +24,10 @@ interface OrderRepositoryInterface
      *
      * @return Order[]
      */
-    public function getOrders(OrderSearchRequestDto $request, int $limit = 10): array;
+    public function getOrders(OrderSearchCriteria $criteria, int $limit = 10): array;
 
     /**
      * Возвращает количество заказов с учётом поискового запроса.
      */
-    public function getOrdersTotalCounter(OrderSearchRequestDto $request): int;
+    public function getOrdersTotalCounter(OrderSearchCriteria $criteria): int;
 }

@@ -37,18 +37,6 @@ class User extends ActiveRecord
     }
 
     /**
-     * {@inheritdoc}
-     */
-    public function attributeLabels(): array
-    {
-        return [
-            'id' => 'ID',
-            'first_name' => 'Имя',
-            'last_name' => 'Фамилия',
-        ];
-    }
-
-    /**
      * @return ActiveQuery
      */
     public function getOrders(): ActiveQuery

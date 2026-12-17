@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\modules\orders\services;
 
-use app\modules\orders\collections\ServiceCounterCollection;
-use app\modules\orders\dto\OrderSearchRequestDto;
+use app\modules\orders\dto\OrderSearchCriteria;
+use app\modules\orders\dto\ServiceCounterCollection;
 use app\modules\orders\repositories\OrderRepositoryInterface;
 
 /**
@@ -35,16 +35,16 @@ class OrderService implements OrderServiceInterface
     /**
      * {@inheritdoc}
      */
-    public function getOrdersTotalCounter(OrderSearchRequestDto $request): int
+    public function getOrdersTotalCounter(OrderSearchCriteria $criteria): int
     {
-        return $this->orderRepository->getOrdersTotalCounter($request);
+        return $this->orderRepository->getOrdersTotalCounter($criteria);
     }
 
     /**
      * {@inheritdoc}
      */
-    public function getOrders(OrderSearchRequestDto $request, int $limit = 100): array
+    public function getOrders(OrderSearchCriteria $criteria, int $limit = 100): array
     {
-        return $this->orderRepository->getOrders($request, $limit);
+        return $this->orderRepository->getOrders($criteria, $limit);
     }
 }

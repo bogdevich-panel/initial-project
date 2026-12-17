@@ -53,9 +53,6 @@ return [
     'Mode' => 'Режим',
     'Manual' => 'Вручную',
     'Auto' => 'Авто',
-    'Previous' => 'Предыдущая',
-    'Next' => 'Следующая',
-    '{from} to {to} of {total}' => '{from}–{to} из {total}',
     // Date/time formats for Yii::$app->formatter (PHP date() syntax)
     'Y-m-d' => 'd.m.Y',
     'H:i:s' => 'H:i:s',

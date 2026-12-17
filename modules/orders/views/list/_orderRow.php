@@ -1,22 +1,23 @@
 <?php declare(strict_types=1);
 
-use app\modules\orders\collections\ServiceCounterCollection;
+use app\modules\orders\dto\ServiceCounterCollection;
 use app\modules\orders\models\Order;
 use yii\helpers\Html;
 
 /** @var yii\web\View $this */
 /** @var Order $order */
-/** @var ServiceCounterCollection $serviceCounters */
-/** @var yii\i18n\Formatter $formatter */
-/** @var string $dateFormat */
-/** @var string $timeFormat */
+/** @var ServiceCounterCollection $serviceCountersCollection */
 
-$createdAt = (int)$order->created_at;
-$serviceCounter = $serviceCounters->getByServiceId((int)$order->service_id);
+$formatter = Yii::$app->formatter;
+$dateFormat = 'php:' . Yii::t('orders', 'Y-m-d');
+$timeFormat = 'php:' . Yii::t('orders', 'H:i:s');
+
+$createdAt = $order->created_at;
+$serviceCounter = $serviceCountersCollection->getByServiceId($order->service_id);
 ?>
 <tr>
     <td>
-        <?= (int)$order->id ?>
+        <?= $order->id ?>
     </td>
     <td>
         <?= $order->user !== null ? Html::encode($order->user->getFullName()) : '' ?>
@@ -25,7 +26,7 @@ $serviceCounter = $serviceCounters->getByServiceId((int)$order->service_id);
         <?= Html::encode($order->link) ?>
     </td>
     <td>
-        <?= (int)$order->quantity ?>
+        <?= $order->quantity ?>
     </td>
     <td class="service">
         <span class="label-id">

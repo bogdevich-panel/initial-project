@@ -1,24 +1,13 @@
 <?php declare(strict_types=1);
 
 use app\helpers\UrlHelper;
+use app\modules\orders\dto\OrderSearchState;
 use app\modules\orders\enums\OrderMode;
 use yii\helpers\Html;
 
 /** @var yii\web\View $this */
-/** @var array $filter */
 /** @var string $route */
-/** @var array $currentParams */
-
-$filterWithoutMode = $filter;
-unset($filterWithoutMode['mode']);
-
-$manualFilter = $filter;
-$manualFilter['mode'] = OrderMode::MANUAL_SLUG;
-
-$autoFilter = $filter;
-$autoFilter['mode'] = OrderMode::AUTO_SLUG;
-
-$activeMode = isset($filter['mode']) ? (string)$filter['mode'] : null;
+/** @var OrderSearchState $searchState */
 ?>
 <div class="dropdown">
     <button class="btn btn-th btn-default dropdown-toggle" type="button" id="modeFilterDropdown"
@@ -27,18 +16,18 @@ $activeMode = isset($filter['mode']) ? (string)$filter['mode'] : null;
         <span class="caret"></span>
     </button>
     <ul class="dropdown-menu" aria-labelledby="modeFilterDropdown">
-        <li<?= $activeMode === null || $activeMode === '' ? ' class="active"' : '' ?>>
-            <a href="<?= Html::encode(UrlHelper::buildUrl($route, $currentParams, ['filter' => $filterWithoutMode])) ?>">
+        <li<?= $searchState->getMode() === null ? ' class="active"' : '' ?>>
+            <a href="<?= Html::encode(UrlHelper::buildUrl($route, $searchState->withMode(null))) ?>">
                 <?= Yii::t('orders', 'All') ?>
             </a>
         </li>
-        <li<?= $activeMode === OrderMode::MANUAL_SLUG ? ' class="active"' : '' ?>>
-            <a href="<?= Html::encode(UrlHelper::buildUrl($route, $currentParams, ['filter' => $manualFilter])) ?>">
+        <li<?= $searchState->getMode() === OrderMode::MANUAL_SLUG ? ' class="active"' : '' ?>>
+            <a href="<?= Html::encode(UrlHelper::buildUrl($route, $searchState->withMode(OrderMode::MANUAL_SLUG))) ?>">
                 <?= Yii::t('orders', 'Manual') ?>
             </a>
         </li>
-        <li<?= $activeMode === OrderMode::AUTO_SLUG ? ' class="active"' : '' ?>>
-            <a href="<?= Html::encode(UrlHelper::buildUrl($route, $currentParams, ['filter' => $autoFilter])) ?>">
+        <li<?= $searchState->getMode() === OrderMode::AUTO_SLUG ? ' class="active"' : '' ?>>
+            <a href="<?= Html::encode(UrlHelper::buildUrl($route, $searchState->withMode(OrderMode::AUTO_SLUG))) ?>">
                 <?= Yii::t('orders', 'Auto') ?>
             </a>
         </li>

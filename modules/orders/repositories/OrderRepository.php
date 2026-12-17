@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 namespace app\modules\orders\repositories;
 
-use app\modules\orders\dto\OrderSearchRequestDto;
+use app\modules\orders\dto\OrderSearchCriteria;
+use app\modules\orders\dto\SearchQuery;
 use app\modules\orders\dto\ServiceCounterDto;
+use app\modules\orders\enums\OrderSearchField;
 use app\modules\orders\models\Order;
 use InvalidArgumentException;
 use yii\db\ActiveQuery;
@@ -49,9 +51,9 @@ class OrderRepository implements OrderRepositoryInterface
     /**
      * {@inheritdoc}
      */
-    public function getOrders(OrderSearchRequestDto $request, int $limit = 10): array
+    public function getOrders(OrderSearchCriteria $criteria, int $limit = 10): array
     {
-        return $this->buildOrdersQuery($request)
+        return $this->buildOrdersQuery($criteria)
             ->with(['user', 'service'])
             ->orderBy(['o.id' => SORT_DESC])
             ->limit($limit)
@@ -61,31 +63,31 @@ class OrderRepository implements OrderRepositoryInterface
     /**
      * {@inheritdoc}
      */
-    public function getOrdersTotalCounter(OrderSearchRequestDto $request): int
+    public function getOrdersTotalCounter(OrderSearchCriteria $criteria): int
     {
-        return (int)$this->buildOrdersQuery($request)->count();
+        return (int)$this->buildOrdersQuery($criteria)->count();
     }
 
     /**
-     * Строит запрос заказов по поисковому запросу.
+     * Строит запрос заказов по критериям поиска.
      */
-    private function buildOrdersQuery(OrderSearchRequestDto $request): ActiveQuery
+    private function buildOrdersQuery(OrderSearchCriteria $criteria): ActiveQuery
     {
         $query = Order::find()->alias('o');
 
-        if ($request->getStatus() !== null) {
-            $query->andWhere(['o.status' => $request->getStatus()]);
+        if ($criteria->getStatus() !== null) {
+            $query->andWhere(['o.status' => $criteria->getStatus()]);
         }
 
-        if ($request->getServiceId() !== null) {
-            $query->andWhere(['o.service_id' => $request->getServiceId()]);
+        if ($criteria->getServiceId() !== null) {
+            $query->andWhere(['o.service_id' => $criteria->getServiceId()]);
         }
 
-        if ($request->getMode() !== null) {
-            $query->andWhere(['o.mode' => $request->getMode()]);
+        if ($criteria->getMode() !== null) {
+            $query->andWhere(['o.mode' => $criteria->getMode()]);
         }
 
-        $this->applySearch($query, $request);
+        $this->applySearch($query, $criteria);
 
         return $query;
     }
@@ -93,27 +95,36 @@ class OrderRepository implements OrderRepositoryInterface
     /**
      * Применяет поиск по выбранному полю.
      */
-    private function applySearch(ActiveQuery $query, OrderSearchRequestDto $request): void
+    private function applySearch(ActiveQuery $query, OrderSearchCriteria $criteria): void
     {
-        $searchField = $request->getSearchField();
-        $searchValue = $request->getSearchValue();
+        $searchQuery = $criteria->getSearchQuery();
 
-        if ($searchField === null || $searchValue === null || $searchValue === '') {
+        if ($searchQuery === null) {
             return;
         }
 
-        switch ($searchField) {
-            case 'id':
-                $query->andWhere(['o.id' => (int)$searchValue]);
+        $this->applySearchQuery($query, $searchQuery);
+    }
+
+    /**
+     * Применяет поисковый запрос к выборке.
+     */
+    private function applySearchQuery(ActiveQuery $query, SearchQuery $searchQuery): void
+    {
+        switch ($searchQuery->getField()) {
+            case OrderSearchField::ID:
+                $query->andWhere(['o.id' => (int)$searchQuery->getValue()]);
                 break;
-            case 'link':
-                $query->andWhere(['like', 'o.link', $searchValue]);
+            case OrderSearchField::LINK:
+                $query->andWhere(['like', 'o.link', $searchQuery->getValue()]);
                 break;
-            case 'username':
-                $this->applyUsernameSearch($query, $searchValue);
+            case OrderSearchField::USERNAME:
+                $this->applyUsernameSearch($query, $searchQuery->getValue());
                 break;
             default:
-                throw new InvalidArgumentException(sprintf('Неизвестное поле поиска: "%s".', $searchField));
+                throw new InvalidArgumentException(
+                    sprintf('Неизвестное поле поиска: "%s".', $searchQuery->getField())
+                );
         }
     }
 

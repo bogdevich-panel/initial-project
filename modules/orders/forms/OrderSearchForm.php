@@ -3,8 +3,11 @@ declare(strict_types=1);
 
 namespace app\modules\orders\forms;
 
-use app\modules\orders\dto\OrderSearchRequestDto;
+use app\modules\orders\dto\OrderSearchCriteria;
+use app\modules\orders\dto\OrderSearchState;
+use app\modules\orders\dto\SearchQuery;
 use app\modules\orders\enums\OrderMode;
+use app\modules\orders\enums\OrderSearchField;
 use app\modules\orders\enums\OrderStatus;
 use yii\base\Model;
 
@@ -13,20 +16,6 @@ use yii\base\Model;
  */
 class OrderSearchForm extends Model
 {
-    /**
-     * Допустимые поля поиска.
-     */
-    const ALLOWED_SEARCH_FIELDS = [
-        'id',
-        'link',
-        'username',
-    ];
-
-    /**
-     * Поле поиска по умолчанию.
-     */
-    const DEFAULT_SEARCH_FIELD = 'id';
-
     /**
      * @var string|null
      */
@@ -45,7 +34,7 @@ class OrderSearchForm extends Model
     /**
      * @var string
      */
-    public $searchField = self::DEFAULT_SEARCH_FIELD;
+    public $searchField = OrderSearchField::DEFAULT_FIELD;
 
     /**
      * @var string|null
@@ -79,7 +68,7 @@ class OrderSearchForm extends Model
             [
                 ['searchField'],
                 'in',
-                'range' => self::ALLOWED_SEARCH_FIELDS,
+                'range' => OrderSearchField::getValues(),
             ],
             [
                 ['searchValue'],
@@ -96,7 +85,7 @@ class OrderSearchForm extends Model
                 'integer',
                 'min' => 1,
                 'when' => function (self $model): bool {
-                    return $model->searchField === self::DEFAULT_SEARCH_FIELD;
+                    return $model->searchField === OrderSearchField::ID;
                 },
                 'skipOnEmpty' => true,
             ],
@@ -118,45 +107,67 @@ class OrderSearchForm extends Model
     }
 
     /**
-     * Строит DTO поискового запроса из прошедших валидацию атрибутов.
+     * Строит состояние поиска для шаблонов из прошедших валидацию атрибутов.
      */
-    public function toSearchRequest(): OrderSearchRequestDto
+    public function toSearchState(): OrderSearchState
     {
-        $status = $this->normalizeString($this->status);
-        if ($status === 'all') {
-            $status = null;
-        }
-        $statusId = $status === null ? null : OrderStatus::idMap()[$status];
-
-        $service = $this->normalizeString($this->service);
-        $serviceId = $service === null ? null : (int)$service;
-
-        $mode = $this->normalizeString($this->mode);
-        $modeId = $mode === null ? null : OrderMode::idMap()[$mode];
-
-        $searchField = $this->normalizeString($this->searchField);
-        $searchValue = $this->normalizeString($this->searchValue);
-        if ($searchValue !== null) {
-            $searchField = $searchField ?? self::DEFAULT_SEARCH_FIELD;
-            if ($searchField === self::DEFAULT_SEARCH_FIELD) {
-                $searchValue = (string)(int)$searchValue;
-            }
-        } else {
-            $searchField = null;
-        }
-
-        return new OrderSearchRequestDto($statusId, $serviceId, $modeId, $searchField, $searchValue);
+        return new OrderSearchState(
+            $this->getNormalizedStatus(),
+            $this->getNormalizedServiceId(),
+            $this->getNormalizedMode(),
+            $this->searchField,
+            $this->getNormalizedSearchValue()
+        );
     }
 
     /**
-     * Приводит пустую строку и null к null.
+     * Строит критерии запроса к репозиторию из прошедших валидацию атрибутов.
      */
-    private function normalizeString(?string $value): ?string
+    public function toSearchCriteria(): OrderSearchCriteria
     {
-        if ($value === null || $value === '') {
-            return null;
-        }
+        $status = $this->getNormalizedStatus();
+        $mode = $this->getNormalizedMode();
+        $searchValue = $this->getNormalizedSearchValue();
 
-        return (string)$value;
+        return new OrderSearchCriteria(
+            $status === null ? null : OrderStatus::idMap()[$status],
+            $this->getNormalizedServiceId(),
+            $mode === null ? null : OrderMode::idMap()[$mode],
+            $searchValue === null ? null : new SearchQuery($this->searchField, $searchValue)
+        );
+    }
+
+    /**
+     * @return string|null
+     */
+    private function getNormalizedStatus(): ?string
+    {
+        $status = $this->status ?: null;
+
+        return $status === 'all' ? null : $status;
+    }
+
+    /**
+     * @return int|null
+     */
+    private function getNormalizedServiceId(): ?int
+    {
+        return empty($this->service) ? null : (int)$this->service;
+    }
+
+    /**
+     * @return string|null
+     */
+    private function getNormalizedMode(): ?string
+    {
+        return empty($this->mode) ? null : $this->mode;
+    }
+
+    /**
+     * @return string|null
+     */
+    private function getNormalizedSearchValue(): ?string
+    {
+        return $this->searchValue === null || $this->searchValue === '' ? null : $this->searchValue;
     }
 }

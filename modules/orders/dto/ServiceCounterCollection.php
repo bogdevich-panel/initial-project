@@ -1,16 +1,20 @@
 <?php
 declare(strict_types=1);
 
-namespace app\modules\orders\collections;
+namespace app\modules\orders\dto;
 
-use app\modules\orders\dto\ServiceCounterDto;
+use ArrayIterator;
+use Countable;
+use InvalidArgumentException;
+use IteratorAggregate;
+use Traversable;
 
 /**
  * Коллекция счётчиков заказов по сервисам.
  *
- * @implements \IteratorAggregate<int, ServiceCounterDto>
+ * @implements IteratorAggregate<int, ServiceCounterDto>
  */
-class ServiceCounterCollection implements \IteratorAggregate, \Countable
+class ServiceCounterCollection implements IteratorAggregate, Countable
 {
     /**
      * @var ServiceCounterDto[]
@@ -24,7 +28,7 @@ class ServiceCounterCollection implements \IteratorAggregate, \Countable
     {
         foreach ($items as $item) {
             if (!$item instanceof ServiceCounterDto) {
-                throw new \InvalidArgumentException('Ожидается экземпляр ' . ServiceCounterDto::class . '.');
+                throw new InvalidArgumentException('Ожидается экземпляр ' . ServiceCounterDto::class . '.');
             }
 
             $this->items[$item->getId()] = $item;
@@ -63,8 +67,8 @@ class ServiceCounterCollection implements \IteratorAggregate, \Countable
     /**
      * {@inheritdoc}
      */
-    public function getIterator(): \Traversable
+    public function getIterator(): Traversable
     {
-        return new \ArrayIterator($this->items);
+        return new ArrayIterator($this->items);
     }
 }

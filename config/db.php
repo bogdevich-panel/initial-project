@@ -12,4 +12,7 @@ return [
     'username' => env('DB_USER', ''),
     'password' => env('DB_PASSWORD', ''),
     'charset' => env('DB_CHARSET', ''),
+    'enableSchemaCache' => true,
+    'schemaCacheDuration' => 3600,
+    'schemaCache' => 'cache',
 ];

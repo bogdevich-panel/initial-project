@@ -3,10 +3,12 @@ declare(strict_types=1);
 
 namespace app\modules\orders\controllers;
 
+use app\modules\orders\enums\OrderSearchField;
 use app\modules\orders\forms\OrderSearchForm;
 use app\modules\orders\services\OrderServiceInterface;
 use yii\base\Module;
 use yii\web\Controller;
+use yii\web\Request;
 use yii\web\UnprocessableEntityHttpException;
 
 /**
@@ -37,26 +39,26 @@ class ListController extends Controller
     }
 
     /**
-     * Отдает список заказов
+     * Отдает список заказов.
      *
-     * @param string|null $status статус заказов из URL (/orders/:status)
-     * @param array $filter параметры фильтрации: filter[service], filter[mode]
-     * @param array $search параметры поиска: search[field], search[value]
+     * @param Request $request
      *
      * @return string
      *
      * @throws UnprocessableEntityHttpException
      */
-    public function actionIndex(?string $status = null, array $filter = [], array $search = []): string
+    public function actionIndex(Request $request): string
     {
-        $serviceCounters = $this->orderService->getOrderByServiceCounters();
+        // процессим переданные параметры
+        $search = $request->get('search', []);
+        $search = is_array($search) ? $search : [];
 
         $searchForm = new OrderSearchForm();
         $searchForm->load([
-            'status' => $status,
-            'service' => $filter['service'] ?? null,
-            'mode' => $filter['mode'] ?? null,
-            'searchField' => $search['field'] ?? OrderSearchForm::DEFAULT_SEARCH_FIELD,
+            'status' => $request->get('status'),
+            'service' => $request->get('service'),
+            'mode' => $request->get('mode'),
+            'searchField' => $search['field'] ?? OrderSearchField::DEFAULT_FIELD,
             'searchValue' => $search['value'] ?? null,
         ], '');
 
@@ -64,18 +66,18 @@ class ListController extends Controller
             throw new UnprocessableEntityHttpException(implode(' ', $searchForm->getFirstErrors()));
         }
 
-        $searchRequest = $searchForm->toSearchRequest();
+        $searchCriteria = $searchForm->toSearchCriteria();
 
-        $orders = $this->orderService->getOrders($searchRequest, self::ORDERS_LIMIT);
+        // собираем данные из бд
+        $orders = $this->orderService->getOrders($searchCriteria, self::ORDERS_LIMIT);
+        $serviceCountersCollection = $this->orderService->getOrderByServiceCounters();
 
+        // отдаем во вью
         return $this->render('index', [
             'orders' => $orders,
-            'serviceCounters' => $serviceCounters,
-            'totalOrdersByServiceCount' => $serviceCounters->getTotal(),
-            'totalOrdersCount' => $this->orderService->getOrdersTotalCounter($searchRequest),
-            'status' => $status,
-            'filter' => $filter,
-            'search' => $search,
+            'serviceCountersCollection' => $serviceCountersCollection,
+            'totalOrdersCount' => $this->orderService->getOrdersTotalCounter($searchCriteria),
+            'searchState' => $searchForm->toSearchState(),
         ]);
     }
 }

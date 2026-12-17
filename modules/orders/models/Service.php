@@ -36,17 +36,6 @@ class Service extends ActiveRecord
     }
 
     /**
-     * {@inheritdoc}
-     */
-    public function attributeLabels(): array
-    {
-        return [
-            'id' => 'ID',
-            'name' => 'Название',
-        ];
-    }
-
-    /**
      * @return ActiveQuery
      */
     public function getOrders(): ActiveQuery
