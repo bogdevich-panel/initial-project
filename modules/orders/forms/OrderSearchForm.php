@@ -42,11 +42,45 @@ class OrderSearchForm extends Model
     public $searchValue;
 
     /**
+     * Создаёт форму из query-параметров запроса.
+     *
+     * Разбор входных данных (в том числе вложенных search[field] / search[value])
+     * выполняется здесь, а не в контроллере.
+     *
+     * @param array<string, mixed> $queryParams
+     *
+     * @return self
+     */
+    public static function fromQueryParams(array $queryParams): self
+    {
+        $search = $queryParams['search'] ?? [];
+        if (!is_array($search)) {
+            $search = [];
+        }
+
+        $form = new self();
+        $form->load([
+            'status' => $queryParams['status'] ?? null,
+            'service' => $queryParams['service'] ?? null,
+            'mode' => $queryParams['mode'] ?? null,
+            'searchField' => $search['field'] ?? OrderSearchField::DEFAULT_FIELD,
+            'searchValue' => $search['value'] ?? null,
+        ], '');
+
+        return $form;
+    }
+
+    /**
      * {@inheritdoc}
      */
     public function rules(): array
     {
         return [
+            [
+                ['status', 'service', 'mode', 'searchField'],
+                'string',
+                'strict' => false,
+            ],
             [
                 ['status'],
                 'in',
@@ -69,6 +103,7 @@ class OrderSearchForm extends Model
                 ['searchField'],
                 'in',
                 'range' => OrderSearchField::getValues(),
+                'skipOnEmpty' => false,
             ],
             [
                 ['searchValue'],
@@ -79,6 +114,10 @@ class OrderSearchForm extends Model
                 'string',
                 'max' => 300,
                 'skipOnEmpty' => true,
+                'strict' => false,
+                'when' => function (self $model): bool {
+                    return $model->searchField !== OrderSearchField::ID;
+                },
             ],
             [
                 ['searchValue'],
@@ -111,12 +150,21 @@ class OrderSearchForm extends Model
      */
     public function toSearchState(): OrderSearchState
     {
+        $status = $this->status === '' || $this->status === 'all' ? null : $this->status;
+        $serviceId = $this->service === null || $this->service === ''
+            ? null
+            : (int)$this->service;
+        $mode = $this->mode === '' ? null : $this->mode;
+        $searchValue = $this->searchValue === null || $this->searchValue === ''
+            ? null
+            : (string)$this->searchValue;
+
         return new OrderSearchState(
-            $this->getNormalizedStatus(),
-            $this->getNormalizedServiceId(),
-            $this->getNormalizedMode(),
+            $status,
+            $serviceId,
+            $mode,
             $this->searchField,
-            $this->getNormalizedSearchValue()
+            $searchValue
         );
     }
 
@@ -125,49 +173,24 @@ class OrderSearchForm extends Model
      */
     public function toSearchCriteria(): OrderSearchCriteria
     {
-        $status = $this->getNormalizedStatus();
-        $mode = $this->getNormalizedMode();
-        $searchValue = $this->getNormalizedSearchValue();
+        $status = $this->status === '' || $this->status === 'all'
+            ? null
+            : (OrderStatus::idMap()[$this->status] ?? null);
+        $serviceId = $this->service === null || $this->service === ''
+            ? null
+            : (int)$this->service;
+        $mode = $this->mode === ''
+            ? null
+            : (OrderMode::idMap()[$this->mode] ?? null);
+        $searchValue = $this->searchValue === null || $this->searchValue === ''
+            ? null
+            : (string)$this->searchValue;
 
         return new OrderSearchCriteria(
-            $status === null ? null : OrderStatus::idMap()[$status],
-            $this->getNormalizedServiceId(),
-            $mode === null ? null : OrderMode::idMap()[$mode],
+            $status,
+            $serviceId,
+            $mode,
             $searchValue === null ? null : new SearchQuery($this->searchField, $searchValue)
         );
-    }
-
-    /**
-     * @return string|null
-     */
-    private function getNormalizedStatus(): ?string
-    {
-        $status = $this->status ?: null;
-
-        return $status === 'all' ? null : $status;
-    }
-
-    /**
-     * @return int|null
-     */
-    private function getNormalizedServiceId(): ?int
-    {
-        return empty($this->service) ? null : (int)$this->service;
-    }
-
-    /**
-     * @return string|null
-     */
-    private function getNormalizedMode(): ?string
-    {
-        return empty($this->mode) ? null : $this->mode;
-    }
-
-    /**
-     * @return string|null
-     */
-    private function getNormalizedSearchValue(): ?string
-    {
-        return $this->searchValue === null || $this->searchValue === '' ? null : $this->searchValue;
     }
 }

@@ -3,13 +3,14 @@ declare(strict_types=1);
 
 namespace app\modules\orders\controllers;
 
-use app\modules\orders\enums\OrderSearchField;
+use app\dto\PageRequest;
+use app\modules\orders\exceptions\OrderSearchValidationException;
 use app\modules\orders\forms\OrderSearchForm;
+use app\modules\orders\Module;
 use app\modules\orders\services\OrderServiceInterface;
-use yii\base\Module;
+use yii\base\Module as BaseModule;
 use yii\web\Controller;
 use yii\web\Request;
-use yii\web\UnprocessableEntityHttpException;
 
 /**
  * Контроллер для работы со списком заказов
@@ -17,23 +18,22 @@ use yii\web\UnprocessableEntityHttpException;
 class ListController extends Controller
 {
     /**
-     * Количество заказов на странице.
-     */
-    private const ORDERS_PER_PAGE = 100;
-
-    /**
      * @var OrderServiceInterface
      */
     private $orderService;
 
     /**
      * @param string $id
-     * @param Module $module
+     * @param BaseModule $module
      * @param OrderServiceInterface $orderService
      * @param array $config
      */
-    public function __construct(string $id, Module $module, OrderServiceInterface $orderService, array $config = [])
-    {
+    public function __construct(
+        string $id,
+        BaseModule $module,
+        OrderServiceInterface $orderService,
+        array $config = []
+    ) {
         $this->orderService = $orderService;
         parent::__construct($id, $module, $config);
     }
@@ -45,45 +45,28 @@ class ListController extends Controller
      *
      * @return string
      *
-     * @throws UnprocessableEntityHttpException
+     * @throws OrderSearchValidationException
      */
     public function actionIndex(Request $request): string
     {
-        // процессим переданные параметры
-        $search = $request->get('search', []);
-        $search = is_array($search) ? $search : [];
+        $queryParams = $request->get();
 
-        $searchForm = new OrderSearchForm();
-        $searchForm->load([
-            'status' => $request->get('status'),
-            'service' => $request->get('service'),
-            'mode' => $request->get('mode'),
-            'searchField' => $search['field'] ?? OrderSearchField::DEFAULT_FIELD,
-            'searchValue' => $search['value'] ?? null,
-        ], '');
-
+        $searchForm = OrderSearchForm::fromQueryParams($queryParams);
         if (!$searchForm->validate()) {
-            throw new UnprocessableEntityHttpException(implode(' ', $searchForm->getFirstErrors()));
+            throw new OrderSearchValidationException($searchForm->getFirstErrors());
         }
 
-        $searchCriteria = $searchForm->toSearchCriteria();
-        $totalOrdersCount = $this->orderService->getOrdersTotalCounter($searchCriteria);
+        /** @var Module $module */
+        $module = $this->module;
+        $pageRequest = PageRequest::fromQueryParams($queryParams, $module->perPage);
 
-        $totalPages = max(1, (int)ceil($totalOrdersCount / self::ORDERS_PER_PAGE));
-        $currentPage = min(max(1, (int)$request->get('page', 1)), $totalPages);
-        $offset = ($currentPage - 1) * self::ORDERS_PER_PAGE;
+        $ordersList = $this->orderService->getOrdersList(
+            $searchForm->toSearchCriteria(),
+            $pageRequest
+        );
 
-        // собираем данные из бд
-        $orders = $this->orderService->getOrders($searchCriteria, self::ORDERS_PER_PAGE, $offset);
-        $serviceCountersCollection = $this->orderService->getOrderByServiceCounters();
-
-        // отдаем во вью
         return $this->render('index', [
-            'orders' => $orders,
-            'serviceCountersCollection' => $serviceCountersCollection,
-            'totalOrdersCount' => $totalOrdersCount,
-            'currentPage' => $currentPage,
-            'perPage' => self::ORDERS_PER_PAGE,
+            'ordersList' => $ordersList,
             'searchState' => $searchForm->toSearchState(),
         ]);
     }

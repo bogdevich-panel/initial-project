@@ -8,6 +8,7 @@ use app\modules\orders\repositories\OrderRepositoryInterface;
 use app\modules\orders\services\OrderService;
 use app\modules\orders\services\OrderServiceInterface;
 use Yii;
+use yii\base\InvalidConfigException;
 use yii\base\Module as BaseModule;
 use yii\web\Application;
 
@@ -26,11 +27,20 @@ class Module extends BaseModule
     public $layout = 'main';
 
     /**
+     * @var int Количество заказов на странице списка.
+     */
+    public $perPage = 100;
+
+    /**
      * {@inheritdoc}
      */
     public function init(): void
     {
         parent::init();
+
+        if (!is_int($this->perPage) || $this->perPage < 1) {
+            throw new InvalidConfigException('Свойство perPage модуля orders должно быть положительным целым числом.');
+        }
 
         Yii::$container->setSingleton(
             OrderRepositoryInterface::class,

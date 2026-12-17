@@ -61,6 +61,7 @@ $config = [
     'modules' => [
         'orders' => [
             'class' => 'app\modules\orders\Module',
+            'perPage' => 100,
         ],
     ],
     'params' => $params,

@@ -1,5 +1,6 @@
 <?php declare(strict_types=1);
 
+use app\dto\Pagination;
 use app\helpers\UrlHelper;
 use app\interfaces\RouteParamsInterface;
 use yii\helpers\Html;
@@ -7,20 +8,12 @@ use yii\helpers\Html;
 /** @var yii\web\View $this */
 /** @var string $route */
 /** @var RouteParamsInterface $routeParams */
-/** @var int $currentPage */
-/** @var int $totalCount */
-/** @var int $perPage */
+/** @var Pagination $pagination */
 
-$totalPages = max(1, (int)ceil($totalCount / max(1, $perPage)));
-$currentPage = min(max(1, $currentPage), $totalPages);
-
-$windowSize = 10;
-$windowStart = max(1, $currentPage - (int)floor($windowSize / 2));
-$windowEnd = min($totalPages, $windowStart + $windowSize - 1);
-$windowStart = max(1, $windowEnd - $windowSize + 1);
-
-$from = $totalCount === 0 ? 0 : ($currentPage - 1) * $perPage + 1;
-$to = min($currentPage * $perPage, $totalCount);
+$currentPage = $pagination->getCurrentPage();
+$totalPages = $pagination->getTotalPages();
+$from = $pagination->getFrom();
+$to = $pagination->getTo();
 ?>
 <div class="row">
     <div class="col-sm-8">
@@ -34,11 +27,11 @@ $to = min($currentPage * $perPage, $totalCount);
                         <a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => $currentPage - 1])) ?>" aria-label="<?= Yii::t('app', 'Previous') ?>">&laquo;</a>
                     <?php endif; ?>
                 </li>
-                <?php for ($page = $windowStart; $page <= $windowEnd; $page++): ?>
+                <?php foreach ($pagination->getPageNumbers() as $page): ?>
                     <li<?= $page === $currentPage ? ' class="active"' : '' ?>>
                         <a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => $page])) ?>"><?= $page ?></a>
                     </li>
-                <?php endfor; ?>
+                <?php endforeach; ?>
                 <li<?= $currentPage >= $totalPages ? ' class="disabled"' : '' ?>>
                     <?php if ($currentPage >= $totalPages): ?>
                         <span aria-label="<?= Yii::t('app', 'Next') ?>">&raquo;</span>
@@ -54,7 +47,7 @@ $to = min($currentPage * $perPage, $totalCount);
         <?= Yii::t('app', '{from} to {to} of {total}', [
             'from' => $from,
             'to' => $to,
-            'total' => $totalCount,
+            'total' => $pagination->getTotalCount(),
         ]) ?>
     </div>
 

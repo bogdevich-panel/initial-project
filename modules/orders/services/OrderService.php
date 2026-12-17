@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace app\modules\orders\services;
 
+use app\dto\PageRequest;
+use app\dto\Pagination;
+use app\modules\orders\dto\OrdersListResult;
 use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\dto\ServiceCounterCollection;
 use app\modules\orders\repositories\OrderRepositoryInterface;
@@ -25,26 +28,21 @@ class OrderService implements OrderServiceInterface
     /**
      * {@inheritdoc}
      */
-    public function getOrderByServiceCounters(): ServiceCounterCollection
+    public function getOrdersList(OrderSearchCriteria $criteria, PageRequest $pageRequest): OrdersListResult
     {
-        return new ServiceCounterCollection(
+        $totalCount = $this->orderRepository->getOrdersTotalCounter($criteria);
+        $pagination = new Pagination($pageRequest, $totalCount);
+
+        $orders = $this->orderRepository->getOrders(
+            $criteria,
+            $pagination->getPerPage(),
+            $pagination->getOffset()
+        );
+
+        $serviceCounters = new ServiceCounterCollection(
             $this->orderRepository->getOrdersByServiceCounters()
         );
-    }
 
-    /**
-     * {@inheritdoc}
-     */
-    public function getOrdersTotalCounter(OrderSearchCriteria $criteria): int
-    {
-        return $this->orderRepository->getOrdersTotalCounter($criteria);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getOrders(OrderSearchCriteria $criteria, int $limit = 100, int $offset = 0): array
-    {
-        return $this->orderRepository->getOrders($criteria, $limit, $offset);
+        return new OrdersListResult($orders, $serviceCounters, $pagination);
     }
 }
