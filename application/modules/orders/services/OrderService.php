@@ -3,13 +3,12 @@ declare(strict_types=1);
 
 namespace app\modules\orders\services;
 
-use app\dto\PageRequest;
-use app\dto\Pagination;
 use app\interfaces\TransactionManagerInterface;
 use app\modules\orders\dto\OrdersListResult;
 use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\repositories\OrderRepositoryInterface;
 use app\modules\orders\repositories\ServiceCounterRepositoryInterface;
+use yii\data\Pagination;
 
 /**
  * Сервис заказов.
@@ -49,19 +48,18 @@ class OrderService implements OrderServiceInterface
     /**
      * {@inheritdoc}
      */
-    public function getOrdersList(OrderSearchCriteria $criteria, PageRequest $pageRequest): OrdersListResult
+    public function getOrdersList(OrderSearchCriteria $criteria, Pagination $pagination): OrdersListResult
     {
         // так как у нас три запроса, ассемблирующих данные по каунтерам, списку заказов и счетчикам
         // лучше все три выполнить в одной транзакции, потому что если между ними произойдет какое-то изменение,
         // то данные на экране могут разойтись
         return $this->transactionManager->runInTransaction(
-            function () use ($criteria, $pageRequest): OrdersListResult {
-                $totalCount = $this->orderRepository->countOrders($criteria);
-                $pagination = new Pagination($pageRequest, $totalCount);
+            function () use ($criteria, $pagination): OrdersListResult {
+                $pagination->totalCount = $this->orderRepository->countOrders($criteria);
 
                 $rows = $this->orderRepository->getOrdersPage(
                     $criteria,
-                    $pagination->getPerPage(),
+                    $pagination->getLimit(),
                     $pagination->getOffset()
                 );
 

@@ -3,8 +3,8 @@ declare(strict_types=1);
 
 namespace app\modules\orders\dto;
 
-use app\dto\Pagination;
 use InvalidArgumentException;
+use yii\data\Pagination;
 
 /**
  * Результат сценария формирования списка заказов.

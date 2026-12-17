@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace app\modules\orders\controllers;
 
-use app\dto\PageRequest;
 use app\interfaces\CsvExportServiceInterface;
 use app\modules\orders\Module;
 use app\modules\orders\assemblers\OrderSearchAssembler;
@@ -16,6 +15,7 @@ use app\modules\orders\presenters\OrderListItemPresenter;
 use app\modules\orders\services\OrderExportServiceInterface;
 use app\modules\orders\services\OrderServiceInterface;
 use yii\base\Module as BaseModule;
+use yii\data\Pagination;
 use yii\web\Controller;
 use yii\web\Request;
 use yii\web\Response;
@@ -103,9 +103,13 @@ class ListController extends Controller
         $criteria = $this->createSearchCriteria($searchForm);
 
         $perPage = $this->module instanceof Module ? $this->module->getPerPage() : 100;
-        $pageRequest = PageRequest::fromQueryParams($queryParams, $perPage);
+        $pagination = new Pagination([
+            'defaultPageSize' => $perPage,
+            'pageSizeLimit' => false,
+            'params' => $queryParams,
+        ]);
 
-        $ordersList = $this->orderService->getOrdersList($criteria, $pageRequest);
+        $ordersList = $this->orderService->getOrdersList($criteria, $pagination);
 
         $orderItems = $this->orderListItemPresenter->presentMany(
             $ordersList->getOrders(),
