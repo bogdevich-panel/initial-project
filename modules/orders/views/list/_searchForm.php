@@ -12,6 +12,9 @@ use yii\helpers\Html;
 $searchFormAction = UrlHelper::buildUrl($route, $searchState->withSearch(null, null));
 ?>
 <form class="form-inline" action="<?= Html::encode($searchFormAction) ?>" method="get">
+    <?php if ($searchState->getStatus() !== null): ?>
+        <input type="hidden" name="status" value="<?= Html::encode((string)$searchState->getStatus()) ?>">
+    <?php endif; ?>
     <?php if ($searchState->getServiceId() !== null): ?>
         <input type="hidden" name="service" value="<?= Html::encode((string)$searchState->getServiceId()) ?>">
     <?php endif; ?>
