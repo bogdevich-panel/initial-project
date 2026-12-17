@@ -131,7 +131,9 @@ final class OrderListRow
      */
     public function getFullName(): string
     {
-        return sprintf('%s %s', $this->getFirstName(), $this->getLastName());
+        $fullName = sprintf('%s %s', $this->getFirstName(), $this->getLastName());
+
+        return trim($fullName);
     }
 
     /**

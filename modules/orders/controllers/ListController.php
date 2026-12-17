@@ -12,6 +12,7 @@ use app\modules\orders\services\OrderServiceInterface;
 use yii\base\Module as BaseModule;
 use yii\web\Controller;
 use yii\web\Request;
+use yii\web\UnprocessableEntityHttpException;
 
 /**
  * Контроллер для работы со списком заказов
@@ -62,15 +63,19 @@ class ListController extends Controller
      *
      * @return string
      *
-     * @throws OrderSearchValidationException
+     * @throws UnprocessableEntityHttpException
      */
     public function actionIndex(Request $request): string
     {
         $queryParams = $request->get();
 
-        $searchForm = OrderSearchForm::fromQueryParams($queryParams);
-        if (!$searchForm->validate()) {
-            throw new OrderSearchValidationException($searchForm->getFirstErrors());
+        try {
+            $searchForm = OrderSearchForm::fromQueryParams($queryParams);
+            if (!$searchForm->validate()) {
+                throw new OrderSearchValidationException($searchForm->getFirstErrors());
+            }
+        } catch (OrderSearchValidationException $e) {
+            throw new UnprocessableEntityHttpException($e->getMessage(), 0, $e);
         }
 
         $pageRequest = PageRequest::fromQueryParams($queryParams, env('ORDERS_PER_PAGE', 100));

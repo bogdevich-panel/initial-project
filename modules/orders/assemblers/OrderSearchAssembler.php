@@ -48,7 +48,7 @@ final class OrderSearchAssembler
             $mode !== null ? $mode->getId() : null,
             $values['searchValue'] === null
                 ? null
-                : new SearchQuery($values['searchField'], $values['searchValue'])
+                : SearchQuery::create($values['searchField'], $values['searchValue'])
         );
     }
 

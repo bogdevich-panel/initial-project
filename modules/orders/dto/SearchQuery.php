@@ -7,56 +7,62 @@ use app\modules\orders\enums\OrderSearchField;
 use app\modules\orders\exceptions\InvalidSearchQueryException;
 
 /**
- * Поисковый запрос: поле и значение поиска.
+ * Поисковый запрос с провалидированным значением.
  *
- * Пара всегда заполнена целиком, невалидное состояние не сконструировать.
+ * Конкретный тип запроса определяется полем поиска.
  */
-final class SearchQuery
+abstract class SearchQuery
 {
     /**
-     * @var string
+     * Максимальная длина строкового значения поиска.
      */
-    private $field;
+    private const MAX_VALUE_LENGTH = 300;
 
     /**
-     * @var string
+     * @return string поле поиска
      */
-    private $value;
+    abstract public function getField(): string;
 
     /**
+     * Создаёт поисковый запрос для указанного поля.
+     *
      * @param string $field поле поиска
      * @param string $value значение поиска
      *
      * @throws InvalidSearchQueryException
      */
-    public function __construct(string $field, string $value)
+    public static function create(string $field, string $value): self
     {
-        if (!in_array($field, OrderSearchField::getValues(), true)) {
-            throw new InvalidSearchQueryException(sprintf('Неизвестное поле поиска: "%s".', $field));
+        switch ($field) {
+            case OrderSearchField::ID:
+                return new IdSearchQuery($value);
+            case OrderSearchField::LINK:
+                return new LinkSearchQuery($value);
+            case OrderSearchField::USERNAME:
+                return new UsernameSearchQuery($value);
+            default:
+                throw new InvalidSearchQueryException(sprintf('Неизвестное поле поиска: "%s".', $field));
         }
+    }
 
+    /**
+     * Общая нормализация и проверка строкового значения поиска.
+     *
+     * @throws InvalidSearchQueryException
+     */
+    protected static function normalizeStringValue(string $value): string
+    {
         $value = trim($value);
         if ($value === '') {
             throw new InvalidSearchQueryException('Значение поиска не может быть пустым.');
         }
 
-        $this->field = $field;
-        $this->value = $value;
-    }
+        if (mb_strlen($value, 'UTF-8') > self::MAX_VALUE_LENGTH) {
+            throw new InvalidSearchQueryException(
+                sprintf('Значение поиска не должно превышать %d символов.', self::MAX_VALUE_LENGTH)
+            );
+        }
 
-    /**
-     * @return string
-     */
-    public function getField(): string
-    {
-        return $this->field;
-    }
-
-    /**
-     * @return string
-     */
-    public function getValue(): string
-    {
-        return $this->value;
+        return $value;
     }
 }

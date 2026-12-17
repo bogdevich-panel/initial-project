@@ -3,12 +3,12 @@ declare(strict_types=1);
 
 namespace app\modules\orders\exceptions;
 
-use yii\web\UnprocessableEntityHttpException;
+use InvalidArgumentException;
 
 /**
- * Ошибка валидации параметров поиска и фильтрации заказов (HTTP 422).
+ * Ошибка валидации параметров поиска и фильтрации заказов.
  */
-final class OrderSearchValidationException extends UnprocessableEntityHttpException
+final class OrderSearchValidationException extends InvalidArgumentException
 {
     /**
      * @var array<string, string>

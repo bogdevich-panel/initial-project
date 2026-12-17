@@ -5,6 +5,7 @@ namespace app\modules\orders\services;
 
 use app\dto\PageRequest;
 use app\dto\Pagination;
+use app\interfaces\TransactionManagerInterface;
 use app\modules\orders\dto\OrdersListResult;
 use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\repositories\OrderRepositoryInterface;
@@ -26,15 +27,23 @@ class OrderService implements OrderServiceInterface
     private $serviceCounterRepository;
 
     /**
+     * @var TransactionManagerInterface
+     */
+    private $transactionManager;
+
+    /**
      * @param OrderRepositoryInterface $orderRepository
      * @param ServiceCounterRepositoryInterface $serviceCounterRepository
+     * @param TransactionManagerInterface $transactionManager
      */
     public function __construct(
         OrderRepositoryInterface $orderRepository,
-        ServiceCounterRepositoryInterface $serviceCounterRepository
+        ServiceCounterRepositoryInterface $serviceCounterRepository,
+        TransactionManagerInterface $transactionManager
     ) {
         $this->orderRepository = $orderRepository;
         $this->serviceCounterRepository = $serviceCounterRepository;
+        $this->transactionManager = $transactionManager;
     }
 
     /**
@@ -42,17 +51,24 @@ class OrderService implements OrderServiceInterface
      */
     public function getOrdersList(OrderSearchCriteria $criteria, PageRequest $pageRequest): OrdersListResult
     {
-        $totalCount = $this->orderRepository->countOrders($criteria);
-        $pagination = new Pagination($pageRequest, $totalCount);
+        // так как у нас три запроса, ассемблирующих данные по каунтерам, списку заказов и счетчикам
+        // лучше все три выполнить в одной транзакции, потому что если между ними произойдет какое-то изменение,
+        // то данные на экране могут разойтись
+        return $this->transactionManager->runInTransaction(
+            function () use ($criteria, $pageRequest): OrdersListResult {
+                $totalCount = $this->orderRepository->countOrders($criteria);
+                $pagination = new Pagination($pageRequest, $totalCount);
 
-        $rows = $this->orderRepository->getOrdersPage(
-            $criteria,
-            $pagination->getPerPage(),
-            $pagination->getOffset()
+                $rows = $this->orderRepository->getOrdersPage(
+                    $criteria,
+                    $pagination->getPerPage(),
+                    $pagination->getOffset()
+                );
+
+                $serviceCounters = $this->serviceCounterRepository->getServiceCounters();
+
+                return new OrdersListResult($rows, $serviceCounters, $pagination);
+            }
         );
-
-        $serviceCounters = $this->serviceCounterRepository->getServiceCounters();
-
-        return new OrdersListResult($rows, $serviceCounters, $pagination);
     }
 }

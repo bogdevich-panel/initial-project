@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
-$ordersRoutes = require __DIR__ . '/../modules/orders/config/routes.php';
 
 Yii::$container->setSingletons(require __DIR__ . '/di.php');
 
@@ -15,6 +14,9 @@ $config = [
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log', 'orders'],
     'components' => [
+        'request' => [
+            'cookieValidationKey' => env('COOKIE_VALIDATION_KEY', ''),
+        ],
         'cache' => [
             'class' => 'yii\caching\FileCache',
         ],
@@ -51,7 +53,6 @@ $config = [
         'urlManager' => [
             'enablePrettyUrl' => true,
             'showScriptName' => false,
-            'rules' => $ordersRoutes,
         ],
         'db' => $db,
     ],
