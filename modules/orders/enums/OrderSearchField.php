@@ -3,12 +3,12 @@ declare(strict_types=1);
 
 namespace app\modules\orders\enums;
 
-use app\interfaces\LabelableInterface;
+use app\enums\AbstractEnum;
 
 /**
  * Поля поиска заказов.
  */
-class OrderSearchField implements LabelableInterface
+class OrderSearchField extends AbstractEnum
 {
     const ID = 'id';
     const LINK = 'link';
@@ -17,26 +17,23 @@ class OrderSearchField implements LabelableInterface
     const DEFAULT_FIELD = self::ID;
 
     /**
-     * Допустимые поля поиска.
-     *
-     * @return string[]
-     */
-    public static function getValues(): array
-    {
-        return array_keys(self::getLabels());
-    }
-
-    /**
      * {@inheritdoc}
-     *
-     * Возвращает мапу значение => ключ перевода.
      */
-    public static function getLabels(): array
+    protected static function definitions(): array
     {
         return [
-            self::ID => 'search_field.id',
-            self::LINK => 'search_field.link',
-            self::USERNAME => 'search_field.username',
+            self::ID => [
+                self::KEY_SLUG => self::ID,
+                self::KEY_LABEL => 'search_field.id',
+            ],
+            self::LINK => [
+                self::KEY_SLUG => self::LINK,
+                self::KEY_LABEL => 'search_field.link',
+            ],
+            self::USERNAME => [
+                self::KEY_SLUG => self::USERNAME,
+                self::KEY_LABEL => 'search_field.username',
+            ],
         ];
     }
 }

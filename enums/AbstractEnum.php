@@ -8,7 +8,8 @@ use app\interfaces\LabelableInterface;
 /**
  * Реализация Enum, абстрактный класс
  *
- * Так как в 7.2 нет системных Enum, пришлось имплементировать свою вариацию
+ * Так как в 7.2 нет системных Enum, пришлось имплементировать свою вариацию.
+ * Поддерживает как числовые, так и строковые идентификаторы элементов.
  */
 abstract class AbstractEnum implements LabelableInterface
 {
@@ -30,7 +31,7 @@ abstract class AbstractEnum implements LabelableInterface
     /**
      * Определения элементов справочника.
      *
-     * @return array<int, array{slug: string, label: string}>
+     * @return array<int|string, array{slug: string, label: string}>
      */
     abstract protected static function definitions(): array;
 
@@ -45,8 +46,8 @@ abstract class AbstractEnum implements LabelableInterface
         if (!isset(self::$cache[$class])) {
             $items = [];
             foreach (static::definitions() as $id => $definition) {
-                $items[(int)$id] = new EnumItem(
-                    (int)$id,
+                $items[$id] = new EnumItem(
+                    $id,
                     $definition[self::KEY_SLUG],
                     $definition[self::KEY_LABEL]
                 );
@@ -58,9 +59,9 @@ abstract class AbstractEnum implements LabelableInterface
     }
 
     /**
-     * Допустимые числовые значения.
+     * Допустимые значения.
      *
-     * @return int[]
+     * @return (int|string)[]
      */
     public static function values(): array
     {
@@ -85,11 +86,11 @@ abstract class AbstractEnum implements LabelableInterface
     /**
      * Возвращает элемент по id.
      *
-     * @param int $id
+     * @param int|string $id
      *
      * @return EnumItem|null
      */
-    public static function fromId(int $id): ?EnumItem
+    public static function fromId($id): ?EnumItem
     {
         $items = static::all();
 
@@ -117,11 +118,11 @@ abstract class AbstractEnum implements LabelableInterface
     /**
      * Возвращает slug по id.
      *
-     * @param int $id
+     * @param int|string $id
      *
      * @return string|null
      */
-    public static function toSlug(int $id): ?string
+    public static function toSlug($id): ?string
     {
         $item = static::fromId($id);
 

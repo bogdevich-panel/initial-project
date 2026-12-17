@@ -14,7 +14,7 @@ use Traversable;
  *
  * @implements IteratorAggregate<int, ServiceCounterDto>
  */
-class ServiceCounterCollection implements IteratorAggregate, Countable
+final class ServiceCounterCollection implements IteratorAggregate, Countable
 {
     /**
      * @var ServiceCounterDto[]

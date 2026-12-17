@@ -4,12 +4,12 @@ declare(strict_types=1);
 namespace app\enums;
 
 /**
- * Элемент enum-справочника: числовое значение, slug и ключ перевода.
+ * Элемент enum-справочника: значение, slug и ключ перевода.
  */
 final class EnumItem
 {
     /**
-     * @var int
+     * @var int|string
      */
     private $id;
 
@@ -24,11 +24,11 @@ final class EnumItem
     private $labelKey;
 
     /**
-     * @param int $id
+     * @param int|string $id
      * @param string $slug
      * @param string $labelKey
      */
-    public function __construct(int $id, string $slug, string $labelKey)
+    public function __construct($id, string $slug, string $labelKey)
     {
         $this->id = $id;
         $this->slug = $slug;
@@ -36,9 +36,9 @@ final class EnumItem
     }
 
     /**
-     * @return int
+     * @return int|string
      */
-    public function getId(): int
+    public function getId()
     {
         return $this->id;
     }

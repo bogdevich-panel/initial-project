@@ -6,7 +6,7 @@ namespace app\modules\orders\dto;
 /**
  * DTO счётчика заказов по сервису.
  */
-class ServiceCounterDto
+final class ServiceCounterDto
 {
     /**
      * Идентификатор сервиса

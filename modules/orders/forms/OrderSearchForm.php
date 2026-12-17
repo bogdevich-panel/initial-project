@@ -102,7 +102,7 @@ class OrderSearchForm extends Model
             [
                 ['searchField'],
                 'in',
-                'range' => OrderSearchField::getValues(),
+                'range' => OrderSearchField::values(),
                 'skipOnEmpty' => false,
             ],
             [
