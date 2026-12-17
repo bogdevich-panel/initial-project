@@ -13,6 +13,6 @@ return [
     'password' => env('DB_PASSWORD', ''),
     'charset' => env('DB_CHARSET', ''),
     'enableSchemaCache' => true,
-    'schemaCacheDuration' => 3600,
+    'schemaCacheDuration' => (int) env('DB_SCHEMA_CACHE_DURATION', 3600),
     'schemaCache' => 'cache',
 ];

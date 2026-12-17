@@ -28,5 +28,5 @@ interface OrderRepositoryInterface
      *
      * @return iterable|OrderListRow[]
      */
-    public function iterateOrders(OrderSearchCriteria $criteria, int $batchSize = 1000): iterable;
+    public function iterateOrders(OrderSearchCriteria $criteria, ?int $batchSize = null): iterable;
 }

@@ -12,6 +12,7 @@ $config = [
     'language' => env('APP_LANGUAGE', 'en'),
     'sourceLanguage' => 'en',
     'basePath' => dirname(__DIR__),
+    'timeZone' => env('APP_TIMEZONE', 'UTC'),
     'bootstrap' => ['log', 'orders'],
     'aliases' => [
         '@bower' => '@vendor/bower-asset',

@@ -12,6 +12,7 @@ Yii::$container->setSingletons(require __DIR__ . '/di.php');
 return [
     'id' => 'basic-tests',
     'basePath' => dirname(__DIR__),
+    'timeZone' => env('APP_TIMEZONE', 'UTC'),
     'bootstrap' => ['orders'],
     'modules' => [
         'orders' => [

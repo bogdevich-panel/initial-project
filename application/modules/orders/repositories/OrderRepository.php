@@ -26,13 +26,20 @@ class OrderRepository implements OrderRepositoryInterface
     private $queryBuilder;
 
     /**
+     * @var int
+     */
+    private $exportBatchSize;
+
+    /**
      * @param Connection $db
      * @param OrderQueryBuilder|null $queryBuilder
+     * @param int $exportBatchSize
      */
-    public function __construct(Connection $db, ?OrderQueryBuilder $queryBuilder = null)
+    public function __construct(Connection $db, ?OrderQueryBuilder $queryBuilder = null, int $exportBatchSize = 1000)
     {
         $this->db = $db;
         $this->queryBuilder = $queryBuilder !== null ? $queryBuilder : new OrderQueryBuilder();
+        $this->exportBatchSize = $exportBatchSize;
     }
 
     /**
@@ -88,8 +95,9 @@ class OrderRepository implements OrderRepositoryInterface
     /**
      * {@inheritdoc}
      */
-    public function iterateOrders(OrderSearchCriteria $criteria, int $batchSize = 1000): iterable
+    public function iterateOrders(OrderSearchCriteria $criteria, ?int $batchSize = null): iterable
     {
+        $batchSize = $batchSize !== null ? $batchSize : $this->exportBatchSize;
         if ($batchSize < 1) {
             throw new InvalidArgumentException('Размер пакета должен быть положительным числом.');
         }

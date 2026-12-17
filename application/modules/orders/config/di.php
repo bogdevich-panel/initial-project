@@ -17,7 +17,11 @@ use yii\di\Container;
  */
 return [
     OrderRepositoryInterface::class => static function (): OrderRepository {
-        return new OrderRepository(Yii::$app->db);
+        return new OrderRepository(
+            Yii::$app->db,
+            null,
+            (int)Yii::$app->params['ordersExportBatchSize']
+        );
     },
     ServiceCounterRepositoryInterface::class => static function (): ServiceCounterRepository {
         return new ServiceCounterRepository(Yii::$app->db);

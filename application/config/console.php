@@ -9,6 +9,7 @@ Yii::$container->setSingletons(require __DIR__ . '/di.php');
 $config = [
     'id' => 'basic-console',
     'basePath' => dirname(__DIR__),
+    'timeZone' => env('APP_TIMEZONE', 'UTC'),
     'bootstrap' => ['log'],
     'controllerNamespace' => 'app\commands',
     'aliases' => [
