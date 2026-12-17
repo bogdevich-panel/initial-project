@@ -6,6 +6,7 @@ namespace app\modules\orders\forms;
 use app\modules\orders\enums\OrderMode;
 use app\modules\orders\enums\OrderSearchField;
 use app\modules\orders\enums\OrderStatus;
+use Yii;
 use yii\base\Model;
 
 /**
@@ -58,16 +59,37 @@ class OrderSearchForm extends Model
             $search = [];
         }
 
+        $searchValue = $search['value'] ?? null;
+        $searchField = $search['field'] ?? OrderSearchField::DEFAULT_FIELD;
+        if (!is_string($searchValue) || trim($searchValue) === '') {
+            // Без значения поиска поле поиска не валидируем: пустой поиск не должен давать 422.
+            $searchField = OrderSearchField::DEFAULT_FIELD;
+        }
+
         $form = new self();
         $form->setAttributes([
             'status' => $queryParams['status'] ?? null,
             'service' => $queryParams['service'] ?? null,
             'mode' => $queryParams['mode'] ?? null,
-            'searchField' => $search['field'] ?? OrderSearchField::DEFAULT_FIELD,
-            'searchValue' => $search['value'] ?? null,
+            'searchField' => $searchField,
+            'searchValue' => $searchValue,
         ], false);
 
         return $form;
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels(): array
+    {
+        return [
+            'status' => Yii::t('orders', 'attribute.status'),
+            'service' => Yii::t('orders', 'attribute.service'),
+            'mode' => Yii::t('orders', 'attribute.mode'),
+            'searchField' => Yii::t('orders', 'attribute.search_field'),
+            'searchValue' => Yii::t('orders', 'attribute.search_value'),
+        ];
     }
 
     /**

@@ -22,6 +22,7 @@ $config = [
         'cache' => [
             'class' => 'yii\caching\FileCache',
         ],
+        'i18n' => require __DIR__ . '/i18n.php',
         'log' => [
             'targets' => [
                 [

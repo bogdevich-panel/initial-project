@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+use app\modules\orders\assemblers\OrderSearchAssembler;
 use app\modules\orders\interfaces\OrderRepositoryInterface;
 use app\modules\orders\interfaces\OrderServiceInterface;
 use app\modules\orders\interfaces\ServiceCounterRepositoryInterface;
@@ -8,6 +9,7 @@ use app\modules\orders\presenters\OrderExportPresenter;
 use app\modules\orders\presenters\OrderListItemPresenter;
 use app\modules\orders\repositories\OrderRepository;
 use app\modules\orders\repositories\ServiceCounterRepository;
+use app\modules\orders\services\OrderSearchResolver;
 use app\modules\orders\services\OrderService;
 use yii\di\Container;
 
@@ -29,6 +31,12 @@ return [
             $container->get(OrderRepositoryInterface::class),
             $container->get(ServiceCounterRepositoryInterface::class)
         );
+    },
+    OrderSearchAssembler::class => static function (): OrderSearchAssembler {
+        return new OrderSearchAssembler();
+    },
+    OrderSearchResolver::class => static function (Container $container): OrderSearchResolver {
+        return new OrderSearchResolver($container->get(OrderSearchAssembler::class));
     },
     OrderListItemPresenter::class => static function (): OrderListItemPresenter {
         return new OrderListItemPresenter(

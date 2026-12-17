@@ -44,6 +44,8 @@ final class CsvExportService implements CsvExportServiceInterface
             }
 
             try {
+                // UTF-8 BOM, чтобы Excel корректно открывал кириллицу и другие UTF-8 символы.
+                fwrite($handle, "\xEF\xBB\xBF");
                 fputcsv($handle, $headers, ',', '"');
 
                 foreach ($rows as $row) {

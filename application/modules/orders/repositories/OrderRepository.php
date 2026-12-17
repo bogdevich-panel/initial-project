@@ -13,15 +13,8 @@ use yii\db\Query;
 /**
  * Репозиторий заказов.
  */
-class OrderRepository implements OrderRepositoryInterface
+class OrderRepository extends BaseOrderRepository implements OrderRepositoryInterface
 {
-    use BuildsOrderQueryTrait;
-
-    /**
-     * @var Connection
-     */
-    private $db;
-
     /**
      * @var int
      */
@@ -33,7 +26,7 @@ class OrderRepository implements OrderRepositoryInterface
      */
     public function __construct(Connection $db, int $exportBatchSize = 1000)
     {
-        $this->db = $db;
+        parent::__construct($db);
         $this->exportBatchSize = $exportBatchSize;
     }
 
@@ -45,7 +38,7 @@ class OrderRepository implements OrderRepositoryInterface
         // читаем идентификаторы нужных для отображения заказов напрямую из индекса
         // это быстрее, чем offset по полной таблице (фуллскан и всё вот это вот)
         // (но всё ещё медленнее чем курсоры / next id)
-        $idsQuery = $this->buildOrderQuery($criteria)
+        $idsQuery = $this->buildOrderListQuery($criteria)
             ->select('o.id')
             ->orderBy(['o.id' => SORT_DESC])
             ->limit($limit)
@@ -84,7 +77,7 @@ class OrderRepository implements OrderRepositoryInterface
      */
     public function countOrders(OrderSearchCriteria $criteria): int
     {
-        return (int)$this->buildOrderQuery($criteria)->count('*', $this->db);
+        return (int)$this->buildOrderListQuery($criteria)->count('*', $this->db);
     }
 
     /**
@@ -100,7 +93,7 @@ class OrderRepository implements OrderRepositoryInterface
         $lastId = null;
 
         while (true) {
-            $query = $this->buildOrderQuery($criteria)
+            $query = $this->buildOrderListQuery($criteria)
                 ->select([
                     'o.id',
                     'o.link',

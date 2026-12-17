@@ -5,7 +5,6 @@ namespace app\helpers;
 
 use app\exceptions\InvalidUrlParamsException;
 use app\interfaces\RouteParamsInterface;
-use InvalidArgumentException;
 use yii\helpers\Url;
 
 /**
@@ -24,7 +23,7 @@ class UrlHelper
      * @param array $overrides параметры, которые нужно переопределить
      * @return string
      *
-     * @throws InvalidArgumentException
+     * @throws InvalidUrlParamsException
      */
     public static function buildUrl(string $route, $params = [], array $overrides = []): string
     {

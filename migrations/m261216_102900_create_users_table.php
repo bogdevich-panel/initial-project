@@ -14,7 +14,7 @@ class m261216_102900_create_users_table extends BaseMigration
             'id' => $this->primaryKey(),
             'first_name' => $this->string(300)->notNull(),
             'last_name' => $this->string(300)->notNull(),
-        ], $this->tableOptions() . ' AUTO_INCREMENT=101');
+        ], $this->tableOptions());
     }
 
     public function down(): void

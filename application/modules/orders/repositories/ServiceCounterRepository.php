@@ -16,15 +16,8 @@ use yii\db\Query;
 /**
  * Репозиторий счётчиков заказов по сервисам и режимам.
  */
-class ServiceCounterRepository implements ServiceCounterRepositoryInterface
+class ServiceCounterRepository extends BaseOrderRepository implements ServiceCounterRepositoryInterface
 {
-    use BuildsOrderQueryTrait;
-
-    /**
-     * @var Connection
-     */
-    private $db;
-
     /**
      * @var array<int, array<int, int>>|null совместные счётчики service_id => mode_id => count
      */
@@ -40,7 +33,7 @@ class ServiceCounterRepository implements ServiceCounterRepositoryInterface
      */
     public function __construct(Connection $db)
     {
-        $this->db = $db;
+        parent::__construct($db);
     }
 
     /**

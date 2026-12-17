@@ -24,9 +24,10 @@ return [
         '@bower' => '@vendor/bower-asset',
         '@npm'   => '@vendor/npm-asset',
     ],
-    'language' => 'en',
+    'language' => env('APP_LANGUAGE', 'en'),
     'components' => [
         'db' => $db,
+        'i18n' => require __DIR__ . '/i18n.php',
         'assetManager' => [
             'basePath' => __DIR__ . '/../web/assets',
         ],

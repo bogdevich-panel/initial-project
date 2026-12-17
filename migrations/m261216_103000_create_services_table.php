@@ -13,7 +13,7 @@ class m261216_103000_create_services_table extends BaseMigration
         $this->createTable('{{%services}}', [
             'id' => $this->primaryKey(),
             'name' => $this->string(300)->notNull(),
-        ], $this->tableOptions() . ' AUTO_INCREMENT=18');
+        ], $this->tableOptions());
     }
 
     public function down(): void

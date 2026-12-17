@@ -59,6 +59,12 @@ class SiteController extends Controller
             ? $this->exceptionMessageTranslator->translate($exception)
             : Yii::t('app', 'error.internal');
 
+        if ($message === '') {
+            $message = $exception instanceof NotFoundHttpException
+                ? Yii::t('app', 'error.not_found')
+                : Yii::t('app', 'error.internal');
+        }
+
         $this->view->title = Yii::t('app', 'error.title');
         $this->view->params['exceptionMessage'] = $message;
 

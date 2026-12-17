@@ -25,28 +25,7 @@ $config = [
         'cache' => [
             'class' => 'yii\caching\FileCache',
         ],
-        'i18n' => [
-            'translations' => [
-                'app*' => [
-                    'class' => 'yii\i18n\PhpMessageSource',
-                    'basePath' => '@app/translations',
-                    'sourceLanguage' => 'en',
-                    'forceTranslation' => true,
-                    'fileMap' => [
-                        'app' => 'app.php',
-                    ],
-                ],
-                'orders*' => [
-                    'class' => 'yii\i18n\PhpMessageSource',
-                    'basePath' => '@app/translations',
-                    'sourceLanguage' => 'en',
-                    'forceTranslation' => true,
-                    'fileMap' => [
-                        'orders' => 'orders.php',
-                    ],
-                ],
-            ],
-        ],
+        'i18n' => require __DIR__ . '/i18n.php',
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
             'targets' => [

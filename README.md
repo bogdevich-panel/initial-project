@@ -14,14 +14,14 @@
 
 Проект использует .env для настройки окружения; если в системе установлены конфликтующие .env (например, устанавливаются в контейнер из кубера) – они считаются более приоритетными, чем записи из .env
 
-После развертывания по инструкции ниже тестовый стенд будет доступен по ссылке http://localhost:8000/orders
+После развертывания по инструкции ниже тестовый стенд будет доступен по адресу `http://localhost:${APP_PORT}/orders` (по умолчанию `APP_PORT=8000`, то есть http://localhost:8000/orders).
 
 ### Окружение
 
-Копируем демонстрационный конфигурационный файл и меняем в нем настройки на актуальные
+Копируем демонстрационный конфигурационный файл, генерируем ключ валидации cookie одной командой и меняем остальные настройки на актуальные:
 
 ```bash
-cp .env.example .env
+cp .env.example .env && COOKIE_KEY=$(openssl rand -hex 32) && sed -i.bak "s/^COOKIE_VALIDATION_KEY=.*/COOKIE_VALIDATION_KEY=${COOKIE_KEY}/" .env && rm -f .env.bak
 ```
 
 ### Докер
@@ -54,9 +54,9 @@ cd application && composer install --no-interaction --prefer-dist
 
 Структура БД создаётся миграциями (дамп с данными в репозиторий не входит).
 
-Накатить миграции, кроме миграции с внешними ключами (её нужно накатить после заливки данных, так как дамп вставляет записи не в порядке, удовлетворяющем FK):
+Сначала накатываем базовые миграции, исключая внешние ключи и дополнительные индексы: внешние ключи требуют загруженных данных (дамп вставляет записи не в порядке, удовлетворяющем FK), а композитные индексы быстрее создать после заливки данных:
 ```bash
-docker compose exec php ./application/yii migrate --interactive=0 --exclude='*add_orders_foreign_keys'
+docker compose exec php ./application/yii migrate --interactive=0 --exclude='*add_orders_*'
 ```
 
 Чтобы наполнить базу тестовыми данными, влить [данные](https://drive.google.com/file/d/1hC4ckALINe0rgfDyYpoZiZRZ30EpEwLn/view):
@@ -65,7 +65,7 @@ docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_D
 ```
 где `test_db_data.sql` – путь к файлу с данными
 
-Накатить оставшуюся миграцию с внешними ключами:
+После заливки данных накатить оставшиеся миграции (внешние ключи и композитные индексы):
 ```bash
 docker compose exec php ./application/yii migrate --interactive=0
 ```

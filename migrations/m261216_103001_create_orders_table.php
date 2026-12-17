@@ -23,7 +23,7 @@ class m261216_103001_create_orders_table extends BaseMigration
             'status' => $this->tinyInteger(1)->notNull()->comment('0 - Pending, 1 - In progress, 2 - Completed, 3 - Canceled, 4 - Fail'),
             'created_at' => $this->integer()->notNull(),
             'mode' => $this->tinyInteger(1)->notNull()->comment('0 - Manual, 1 - Auto'),
-        ], $this->tableOptions() . ' AUTO_INCREMENT=100001');
+        ], $this->tableOptions());
 
         $this->createIndex('idx_orders_status_id', '{{%orders}}', ['status', 'id']);
         $this->createIndex('idx_orders_service_id_id', '{{%orders}}', ['service_id', 'id']);

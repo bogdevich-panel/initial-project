@@ -9,22 +9,61 @@ use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\dto\SearchQuery;
 use app\modules\orders\dto\UsernameSearchQuery;
 use app\modules\orders\exceptions\UnknownSearchQueryException;
+use yii\db\Connection;
 use yii\db\Query;
 
 /**
- * Общая логика построения запроса выборки заказов с учётом критериев поиска и фильтрации.
- *
- * Используется репозиториями, которым нужна одинаковая фильтрация заказов.
+ * Базовый класс репозиториев заказов с общей логикой фильтрации и поиска.
  */
-trait BuildsOrderQueryTrait
+abstract class BaseOrderRepository
 {
     /**
-     * Возвращает отфильтрованный запрос заказов.
+     * Индекс для агрегации счётчиков; в выборках списка и экспорта он не используется,
+     * чтобы оптимизатор не выбирал его вместо индекса с сортировкой по id.
      */
-    private function buildOrderQuery(OrderSearchCriteria $criteria): Query
+    private const COUNTER_INDEX_NAME = 'idx_orders_status_service_mode';
+
+    /**
+     * @var Connection
+     */
+    protected $db;
+
+    /**
+     * @param Connection $db
+     */
+    public function __construct(Connection $db)
     {
-        $query = (new Query())
-            ->from(['o' => '{{%orders}}']);
+        $this->db = $db;
+    }
+
+    /**
+     * Возвращает отфильтрованный запрос заказов (без подсказок по индексам).
+     */
+    protected function buildOrderQuery(OrderSearchCriteria $criteria): Query
+    {
+        return $this->createOrderQuery($criteria, '{{%orders}} o');
+    }
+
+    /**
+     * Возвращает отфильтрованный запрос заказов для выборки списка/экспорта.
+     *
+     * Агрегатный индекс счётчиков исключён из выбора: для комбинации status + service_id
+     * он может быть выбран оптимизатором и привести к filesort по ORDER BY id DESC.
+     */
+    protected function buildOrderListQuery(OrderSearchCriteria $criteria): Query
+    {
+        return $this->createOrderQuery(
+            $criteria,
+            '{{%orders}} o IGNORE INDEX (' . self::COUNTER_INDEX_NAME . ')'
+        );
+    }
+
+    /**
+     * Строит запрос заказов по критериям с указанным источником таблицы.
+     */
+    private function createOrderQuery(OrderSearchCriteria $criteria, string $from): Query
+    {
+        $query = (new Query())->from($from);
 
         if ($criteria->getStatus() !== null) {
             $query->andWhere(['o.status' => $criteria->getStatus()]);
