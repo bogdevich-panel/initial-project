@@ -6,8 +6,9 @@ namespace app\modules\orders\services;
 use app\interfaces\TransactionManagerInterface;
 use app\modules\orders\dto\OrdersListResult;
 use app\modules\orders\dto\OrderSearchCriteria;
-use app\modules\orders\repositories\OrderRepositoryInterface;
-use app\modules\orders\repositories\ServiceCounterRepositoryInterface;
+use app\modules\orders\interfaces\OrderRepositoryInterface;
+use app\modules\orders\interfaces\OrderServiceInterface;
+use app\modules\orders\interfaces\ServiceCounterRepositoryInterface;
 use yii\data\Pagination;
 
 /**

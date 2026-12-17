@@ -2,14 +2,14 @@
 declare(strict_types=1);
 
 use app\interfaces\TransactionManagerInterface;
+use app\modules\orders\interfaces\OrderRepositoryInterface;
+use app\modules\orders\interfaces\OrderServiceInterface;
+use app\modules\orders\interfaces\ServiceCounterRepositoryInterface;
 use app\modules\orders\presenters\OrderExportPresenter;
 use app\modules\orders\presenters\OrderListItemPresenter;
 use app\modules\orders\repositories\OrderRepository;
-use app\modules\orders\repositories\OrderRepositoryInterface;
 use app\modules\orders\repositories\ServiceCounterRepository;
-use app\modules\orders\repositories\ServiceCounterRepositoryInterface;
 use app\modules\orders\services\OrderService;
-use app\modules\orders\services\OrderServiceInterface;
 use yii\di\Container;
 
 /**

@@ -5,6 +5,7 @@ namespace app\modules\orders\repositories;
 
 use app\modules\orders\dto\OrderListRow;
 use app\modules\orders\dto\OrderSearchCriteria;
+use app\modules\orders\interfaces\OrderRepositoryInterface;
 use InvalidArgumentException;
 use yii\db\Connection;
 use yii\db\Query;

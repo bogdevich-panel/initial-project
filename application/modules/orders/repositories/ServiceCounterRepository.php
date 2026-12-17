@@ -9,6 +9,7 @@ use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\dto\ServiceCounterCollection;
 use app\modules\orders\dto\ServiceCounterDto;
 use app\modules\orders\enums\OrderMode;
+use app\modules\orders\interfaces\ServiceCounterRepositoryInterface;
 use yii\db\Connection;
 use yii\db\Query;
 
