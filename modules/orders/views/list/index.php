@@ -6,10 +6,9 @@ use app\modules\orders\dto\OrderSearchState;
 /** @var yii\web\View $this */
 /** @var OrdersListResult $ordersList */
 /** @var OrderSearchState $searchState */
+/** @var string $route */
 
 $this->title = Yii::t('app', 'Orders');
-
-$route = '/orders/list/index';
 
 ?>
 

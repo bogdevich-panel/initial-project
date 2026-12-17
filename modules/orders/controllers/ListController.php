@@ -68,6 +68,7 @@ class ListController extends Controller
         return $this->render('index', [
             'ordersList' => $ordersList,
             'searchState' => $searchForm->toSearchState(),
+            'route' => '/' . $this->getRoute(),
         ]);
     }
 }

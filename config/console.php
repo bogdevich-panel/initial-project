@@ -4,6 +4,8 @@ declare(strict_types=1);
 $params = require __DIR__ . '/params.php';
 $db = require __DIR__ . '/db.php';
 
+Yii::$container->setSingletons(require __DIR__ . '/di.php');
+
 $config = [
     'id' => 'basic-console',
     'basePath' => dirname(__DIR__),
