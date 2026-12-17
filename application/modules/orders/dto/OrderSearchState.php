@@ -102,10 +102,12 @@ final class OrderSearchState implements RouteParamsInterface
 
     /**
      * Возвращает состояние с другим статусом.
+     *
+     * Смена статуса сбрасывает фильтры сервиса и режима.
      */
     public function withStatus(?string $status): self
     {
-        return new self($status, $this->serviceId, $this->mode, $this->searchField, $this->searchValue);
+        return new self($status, null, null, $this->searchField, $this->searchValue);
     }
 
     /**
@@ -126,13 +128,15 @@ final class OrderSearchState implements RouteParamsInterface
 
     /**
      * Возвращает состояние с другими параметрами поиска.
+     *
+     * Новый поиск сбрасывает фильтры сервиса и режима.
      */
     public function withSearch(?string $searchField, ?string $searchValue): self
     {
         return new self(
             $this->status,
-            $this->serviceId,
-            $this->mode,
+            null,
+            null,
             $searchField ?? OrderSearchField::DEFAULT_FIELD,
             $searchValue
         );

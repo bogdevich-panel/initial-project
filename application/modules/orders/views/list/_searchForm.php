@@ -15,12 +15,6 @@ $searchFormAction = UrlHelper::buildUrl($route, $searchState->withSearch(null, n
     <?php if ($searchState->getStatus() !== null): ?>
         <input type="hidden" name="status" value="<?= Html::encode((string)$searchState->getStatus()) ?>">
     <?php endif; ?>
-    <?php if ($searchState->getServiceId() !== null): ?>
-        <input type="hidden" name="service" value="<?= Html::encode((string)$searchState->getServiceId()) ?>">
-    <?php endif; ?>
-    <?php if ($searchState->getMode() !== null): ?>
-        <input type="hidden" name="mode" value="<?= Html::encode($searchState->getMode()) ?>">
-    <?php endif; ?>
     <div class="input-group">
         <input type="text" name="search[value]" class="form-control"
                value="<?= Html::encode((string)$searchState->getSearchValue()) ?>"
