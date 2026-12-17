@@ -61,16 +61,18 @@ class OrderListItemPresenter
 
     /**
      * @param OrderListRow $order
-     * @param ServiceCounterCollection $serviceCounters
+     * @param ServiceCounterCollection|null $serviceCounters счётчики нужны только для отображения списка
      *
      * @return OrderListItem
      */
-    public function present(OrderListRow $order, ServiceCounterCollection $serviceCounters): OrderListItem
+    public function present(OrderListRow $order, ?ServiceCounterCollection $serviceCounters = null): OrderListItem
     {
         $dateFormat = 'php:' . $this->translate('format.date');
         $timeFormat = 'php:' . $this->translate('format.time');
 
-        $serviceCounter = $serviceCounters->getByServiceId($order->getServiceId());
+        $serviceCounter = $serviceCounters !== null
+            ? $serviceCounters->getByServiceId($order->getServiceId())
+            : null;
         $status = OrderStatus::fromId($order->getStatus());
         $mode = OrderMode::fromId($order->getMode());
         $serviceName = $order->getServiceName();

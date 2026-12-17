@@ -7,7 +7,6 @@ use app\dto\PageRequest;
 use app\modules\orders\dto\OrderListRow;
 use app\modules\orders\dto\OrderSearchCriteria;
 use app\modules\orders\dto\OrdersListResult;
-use app\modules\orders\dto\ServiceCounterCollection;
 
 /**
  * Интерфейс сервиса заказов.
@@ -25,9 +24,4 @@ interface OrderServiceInterface
      * @return iterable|OrderListRow[]
      */
     public function getOrdersForExport(OrderSearchCriteria $criteria): iterable;
-
-    /**
-     * Возвращает счётчики заказов по сервисам с учётом фильтров и поиска.
-     */
-    public function getServiceCounters(OrderSearchCriteria $criteria): ServiceCounterCollection;
 }

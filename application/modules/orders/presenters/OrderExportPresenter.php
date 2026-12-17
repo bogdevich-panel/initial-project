@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace app\modules\orders\presenters;
 
 use app\modules\orders\dto\OrderListRow;
-use app\modules\orders\dto\ServiceCounterCollection;
 use InvalidArgumentException;
 use yii\i18n\I18n;
 
@@ -66,18 +65,17 @@ final class OrderExportPresenter
      * Преобразует строки выборки заказов в строки CSV.
      *
      * @param iterable|OrderListRow[] $orders
-     * @param ServiceCounterCollection $serviceCounters
      *
      * @return iterable
      */
-    public function presentRows(iterable $orders, ServiceCounterCollection $serviceCounters): iterable
+    public function presentRows(iterable $orders): iterable
     {
         foreach ($orders as $order) {
             if (!$order instanceof OrderListRow) {
                 throw new InvalidArgumentException('Ожидается экземпляр ' . OrderListRow::class . '.');
             }
 
-            $item = $this->orderListItemPresenter->present($order, $serviceCounters);
+            $item = $this->orderListItemPresenter->present($order);
 
             yield [
                 $item->getId(),

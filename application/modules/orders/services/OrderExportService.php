@@ -4,7 +4,6 @@ declare(strict_types=1);
 namespace app\modules\orders\services;
 
 use app\modules\orders\dto\OrderSearchCriteria;
-use app\modules\orders\dto\ServiceCounterCollection;
 
 /**
  * Сервис подготовки данных заказов к выгрузке в CSV.
@@ -38,13 +37,5 @@ final class OrderExportService implements OrderExportServiceInterface
     public function getOrdersForExport(OrderSearchCriteria $criteria): iterable
     {
         return $this->orderService->getOrdersForExport($criteria);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    public function getServiceCounters(OrderSearchCriteria $criteria): ServiceCounterCollection
-    {
-        return $this->orderService->getServiceCounters($criteria);
     }
 }
