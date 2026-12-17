@@ -23,9 +23,9 @@ interface OrderServiceInterface
     public function getOrdersTotalCounter(OrderSearchCriteria $criteria): int;
 
     /**
-     * Возвращает список заказов с пользователями и сервисами.
+     * Возвращает страницу заказов с пользователями и сервисами.
      *
      * @return Order[]
      */
-    public function getOrders(OrderSearchCriteria $criteria, int $limit = 100): array;
+    public function getOrders(OrderSearchCriteria $criteria, int $limit = 100, int $offset = 0): array;
 }

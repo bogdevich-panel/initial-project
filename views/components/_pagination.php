@@ -9,26 +9,52 @@ use yii\helpers\Html;
 /** @var RouteParamsInterface $routeParams */
 /** @var int $currentPage */
 /** @var int $totalCount */
+/** @var int $perPage */
+
+$totalPages = max(1, (int)ceil($totalCount / max(1, $perPage)));
+$currentPage = min(max(1, $currentPage), $totalPages);
+
+$windowSize = 10;
+$windowStart = max(1, $currentPage - (int)floor($windowSize / 2));
+$windowEnd = min($totalPages, $windowStart + $windowSize - 1);
+$windowStart = max(1, $windowEnd - $windowSize + 1);
+
+$from = $totalCount === 0 ? 0 : ($currentPage - 1) * $perPage + 1;
+$to = min($currentPage * $perPage, $totalCount);
 ?>
 <div class="row">
     <div class="col-sm-8">
 
         <nav>
             <ul class="pagination">
-                <li class="disabled"><a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => max(1, $currentPage - 1)])) ?>" aria-label="<?= Yii::t('app', 'Previous') ?>">&laquo;</a></li>
-                <?php for ($page = 1; $page <= 10; $page++): ?>
-                    <li<?= $page === $currentPage ? ' class="active"' : '' ?>><a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => $page])) ?>"><?= $page ?></a></li>
+                <li<?= $currentPage <= 1 ? ' class="disabled"' : '' ?>>
+                    <?php if ($currentPage <= 1): ?>
+                        <span aria-label="<?= Yii::t('app', 'Previous') ?>">&laquo;</span>
+                    <?php else: ?>
+                        <a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => $currentPage - 1])) ?>" aria-label="<?= Yii::t('app', 'Previous') ?>">&laquo;</a>
+                    <?php endif; ?>
+                </li>
+                <?php for ($page = $windowStart; $page <= $windowEnd; $page++): ?>
+                    <li<?= $page === $currentPage ? ' class="active"' : '' ?>>
+                        <a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => $page])) ?>"><?= $page ?></a>
+                    </li>
                 <?php endfor; ?>
-                <li><a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => $currentPage + 1])) ?>" aria-label="<?= Yii::t('app', 'Next') ?>">&raquo;</a></li>
+                <li<?= $currentPage >= $totalPages ? ' class="disabled"' : '' ?>>
+                    <?php if ($currentPage >= $totalPages): ?>
+                        <span aria-label="<?= Yii::t('app', 'Next') ?>">&raquo;</span>
+                    <?php else: ?>
+                        <a href="<?= Html::encode(UrlHelper::buildUrl($route, $routeParams, ['page' => $currentPage + 1])) ?>" aria-label="<?= Yii::t('app', 'Next') ?>">&raquo;</a>
+                    <?php endif; ?>
+                </li>
             </ul>
         </nav>
 
     </div>
     <div class="col-sm-4 pagination-counters">
         <?= Yii::t('app', '{from} to {to} of {total}', [
-                'from' => 1,
-                'to' => 100,
-                'total' => $totalCount,
+            'from' => $from,
+            'to' => $to,
+            'total' => $totalCount,
         ]) ?>
     </div>
 

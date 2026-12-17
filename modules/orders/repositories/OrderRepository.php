@@ -9,7 +9,6 @@ use app\modules\orders\dto\ServiceCounterDto;
 use app\modules\orders\enums\OrderSearchField;
 use app\modules\orders\models\Order;
 use InvalidArgumentException;
-use yii\db\ActiveQuery;
 use yii\db\Expression;
 use yii\db\Query;
 
@@ -51,12 +50,20 @@ class OrderRepository implements OrderRepositoryInterface
     /**
      * {@inheritdoc}
      */
-    public function getOrders(OrderSearchCriteria $criteria, int $limit = 10): array
+    public function getOrders(OrderSearchCriteria $criteria, int $limit = 10, int $offset = 0): array
     {
-        return $this->buildOrdersQuery($criteria)
-            ->with(['user', 'service'])
+        $idsQuery = $this->buildFilteredQuery($criteria)
+            ->select('o.id')
             ->orderBy(['o.id' => SORT_DESC])
             ->limit($limit)
+            ->offset($offset);
+
+        return Order::find()
+            ->alias('o')
+            ->select(['o.*'])
+            ->innerJoin(['page_ids' => $idsQuery], 'page_ids.id = o.id')
+            ->with(['user', 'service'])
+            ->orderBy(['o.id' => SORT_DESC])
             ->all();
     }
 
@@ -65,15 +72,16 @@ class OrderRepository implements OrderRepositoryInterface
      */
     public function getOrdersTotalCounter(OrderSearchCriteria $criteria): int
     {
-        return (int)$this->buildOrdersQuery($criteria)->count();
+        return (int)$this->buildFilteredQuery($criteria)->count();
     }
 
     /**
-     * Строит запрос заказов по критериям поиска.
+     * Строит отфильтрованный запрос заказов по критериям поиска.
      */
-    private function buildOrdersQuery(OrderSearchCriteria $criteria): ActiveQuery
+    private function buildFilteredQuery(OrderSearchCriteria $criteria): Query
     {
-        $query = Order::find()->alias('o');
+        $query = (new Query())
+            ->from(['o' => Order::tableName()]);
 
         if ($criteria->getStatus() !== null) {
             $query->andWhere(['o.status' => $criteria->getStatus()]);
@@ -95,7 +103,7 @@ class OrderRepository implements OrderRepositoryInterface
     /**
      * Применяет поиск по выбранному полю.
      */
-    private function applySearch(ActiveQuery $query, OrderSearchCriteria $criteria): void
+    private function applySearch(Query $query, OrderSearchCriteria $criteria): void
     {
         $searchQuery = $criteria->getSearchQuery();
 
@@ -109,7 +117,7 @@ class OrderRepository implements OrderRepositoryInterface
     /**
      * Применяет поисковый запрос к выборке.
      */
-    private function applySearchQuery(ActiveQuery $query, SearchQuery $searchQuery): void
+    private function applySearchQuery(Query $query, SearchQuery $searchQuery): void
     {
         switch ($searchQuery->getField()) {
             case OrderSearchField::ID:
@@ -131,7 +139,7 @@ class OrderRepository implements OrderRepositoryInterface
     /**
      * Ищет заказы по имени или фамилии пользователя.
      */
-    private function applyUsernameSearch(ActiveQuery $query, string $searchValue): void
+    private function applyUsernameSearch(Query $query, string $searchValue): void
     {
         $userIdsQuery = (new Query())
             ->select('u.id')

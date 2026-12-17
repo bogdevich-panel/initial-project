@@ -8,12 +8,13 @@ use app\modules\orders\models\Order;
 /** @var Order[] $orders */
 /** @var ServiceCounterCollection $serviceCountersCollection */
 /** @var int $totalOrdersCount */
+/** @var int $currentPage */
+/** @var int $perPage */
 /** @var OrderSearchState $searchState */
 
 $this->title = Yii::t('app', 'Orders');
 
 $route = '/orders/list/index';
-$currentPage = max(1, (int)Yii::$app->request->get('page', 1));
 
 ?>
 
@@ -34,4 +35,5 @@ $currentPage = max(1, (int)Yii::$app->request->get('page', 1));
     'routeParams' => $searchState,
     'currentPage' => $currentPage,
     'totalCount' => $totalOrdersCount,
+    'perPage' => $perPage,
 ]) ?>

@@ -20,11 +20,11 @@ interface OrderRepositoryInterface
     public function getOrdersByServiceCounters(): array;
 
     /**
-     * Возвращает список заказов с учётом поискового запроса.
+     * Возвращает страницу заказов с учётом поискового запроса.
      *
      * @return Order[]
      */
-    public function getOrders(OrderSearchCriteria $criteria, int $limit = 10): array;
+    public function getOrders(OrderSearchCriteria $criteria, int $limit = 10, int $offset = 0): array;
 
     /**
      * Возвращает количество заказов с учётом поискового запроса.
