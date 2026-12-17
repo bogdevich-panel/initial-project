@@ -8,8 +8,6 @@ use app\modules\orders\repositories\OrderRepository;
 use app\modules\orders\repositories\OrderRepositoryInterface;
 use app\modules\orders\repositories\ServiceCounterRepository;
 use app\modules\orders\repositories\ServiceCounterRepositoryInterface;
-use app\modules\orders\services\OrderExportService;
-use app\modules\orders\services\OrderExportServiceInterface;
 use app\modules\orders\services\OrderService;
 use app\modules\orders\services\OrderServiceInterface;
 use yii\di\Container;
@@ -30,9 +28,6 @@ return [
             $container->get(ServiceCounterRepositoryInterface::class),
             $container->get(TransactionManagerInterface::class)
         );
-    },
-    OrderExportServiceInterface::class => static function (Container $container): OrderExportService {
-        return new OrderExportService($container->get(OrderServiceInterface::class));
     },
     OrderListItemPresenter::class => static function (): OrderListItemPresenter {
         return new OrderListItemPresenter(

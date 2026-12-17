@@ -12,7 +12,6 @@ use app\modules\orders\exceptions\OrderSearchValidationException;
 use app\modules\orders\forms\OrderSearchForm;
 use app\modules\orders\presenters\OrderExportPresenter;
 use app\modules\orders\presenters\OrderListItemPresenter;
-use app\modules\orders\services\OrderExportServiceInterface;
 use app\modules\orders\services\OrderServiceInterface;
 use yii\base\Module as BaseModule;
 use yii\data\Pagination;
@@ -42,11 +41,6 @@ class ListController extends Controller
     private $orderListItemPresenter;
 
     /**
-     * @var OrderExportServiceInterface
-     */
-    private $orderExportService;
-
-    /**
      * @var OrderExportPresenter
      */
     private $orderExportPresenter;
@@ -62,7 +56,6 @@ class ListController extends Controller
      * @param OrderServiceInterface $orderService
      * @param OrderSearchAssembler $searchAssembler
      * @param OrderListItemPresenter $orderListItemPresenter
-     * @param OrderExportServiceInterface $orderExportService
      * @param OrderExportPresenter $orderExportPresenter
      * @param CsvExportServiceInterface $csvExportService
      * @param array $config
@@ -73,7 +66,6 @@ class ListController extends Controller
         OrderServiceInterface $orderService,
         OrderSearchAssembler $searchAssembler,
         OrderListItemPresenter $orderListItemPresenter,
-        OrderExportServiceInterface $orderExportService,
         OrderExportPresenter $orderExportPresenter,
         CsvExportServiceInterface $csvExportService,
         array $config = []
@@ -81,7 +73,6 @@ class ListController extends Controller
         $this->orderService = $orderService;
         $this->searchAssembler = $searchAssembler;
         $this->orderListItemPresenter = $orderListItemPresenter;
-        $this->orderExportService = $orderExportService;
         $this->orderExportPresenter = $orderExportPresenter;
         $this->csvExportService = $csvExportService;
         parent::__construct($id, $module, $config);
@@ -139,10 +130,10 @@ class ListController extends Controller
         $searchForm = $this->createSearchForm($request->get());
         $criteria = $this->createSearchCriteria($searchForm);
 
-        $orders = $this->orderExportService->getOrdersForExport($criteria);
+        $orders = $this->orderService->getOrdersForExport($criteria);
 
         return $this->csvExportService->createResponse(
-            $this->orderExportService->getFileName(),
+            $this->orderExportPresenter->getFileName(),
             $this->orderExportPresenter->getHeaders(),
             $this->orderExportPresenter->presentRows($orders)
         );

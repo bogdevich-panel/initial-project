@@ -43,6 +43,14 @@ final class OrderExportPresenter
     }
 
     /**
+     * Возвращает имя файла выгрузки.
+     */
+    public function getFileName(): string
+    {
+        return 'orders_' . date('Ymd_His') . '.csv';
+    }
+
+    /**
      * Возвращает локализованные заголовки CSV-файла.
      *
      * @return array<int, string>
