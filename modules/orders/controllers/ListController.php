@@ -89,7 +89,7 @@ class ListController extends Controller
         $queryParams = $request->get();
         $searchForm = $this->createSearchForm($queryParams);
 
-        $pageRequest = PageRequest::fromQueryParams($queryParams, env('ORDERS_PER_PAGE', 100));
+        $pageRequest = PageRequest::fromQueryParams($queryParams, (int) env('ORDERS_PER_PAGE', 100));
 
         $ordersList = $this->orderService->getOrdersList(
             $this->searchAssembler->toSearchCriteria($searchForm),
