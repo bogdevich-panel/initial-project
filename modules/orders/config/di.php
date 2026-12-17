@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+use app\interfaces\TransactionManagerInterface;
+use app\modules\orders\presenters\OrderExportPresenter;
 use app\modules\orders\presenters\OrderListItemPresenter;
 use app\modules\orders\repositories\OrderRepository;
 use app\modules\orders\repositories\OrderRepositoryInterface;
@@ -10,31 +12,40 @@ use app\modules\orders\services\OrderExportService;
 use app\modules\orders\services\OrderExportServiceInterface;
 use app\modules\orders\services\OrderService;
 use app\modules\orders\services\OrderServiceInterface;
+use yii\di\Container;
 
 /**
  * Определения зависимостей модуля orders для DI-контейнера.
  */
 return [
-    OrderRepositoryInterface::class => OrderRepository::class,
-    OrderRepository::class => function (): OrderRepository {
+    OrderRepositoryInterface::class => static function (): OrderRepository {
         return new OrderRepository(Yii::$app->db);
     },
-    ServiceCounterRepositoryInterface::class => ServiceCounterRepository::class,
-    ServiceCounterRepository::class => function (): ServiceCounterRepository {
+    ServiceCounterRepositoryInterface::class => static function (): ServiceCounterRepository {
         return new ServiceCounterRepository(Yii::$app->db);
     },
-    OrderServiceInterface::class => OrderService::class,
-    OrderExportServiceInterface::class => OrderExportService::class,
-    OrderExportService::class => function (): OrderExportService {
-        return new OrderExportService(
-            Yii::$container->get(OrderServiceInterface::class),
-            Yii::$container->get(OrderListItemPresenter::class)
+    OrderServiceInterface::class => static function (Container $container): OrderService {
+        return new OrderService(
+            $container->get(OrderRepositoryInterface::class),
+            $container->get(ServiceCounterRepositoryInterface::class),
+            $container->get(TransactionManagerInterface::class)
         );
     },
-    OrderListItemPresenter::class => function (): OrderListItemPresenter {
+    OrderExportServiceInterface::class => static function (Container $container): OrderExportService {
+        return new OrderExportService($container->get(OrderServiceInterface::class));
+    },
+    OrderListItemPresenter::class => static function (): OrderListItemPresenter {
         return new OrderListItemPresenter(
             Yii::$app->get('formatter'),
-            Yii::$app->get('i18n')
+            Yii::$app->get('i18n'),
+            Yii::$app->language
+        );
+    },
+    OrderExportPresenter::class => static function (Container $container): OrderExportPresenter {
+        return new OrderExportPresenter(
+            $container->get(OrderListItemPresenter::class),
+            Yii::$app->get('i18n'),
+            Yii::$app->language
         );
     },
 ];

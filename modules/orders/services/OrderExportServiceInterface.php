@@ -3,10 +3,12 @@ declare(strict_types=1);
 
 namespace app\modules\orders\services;
 
+use app\modules\orders\dto\OrderListRow;
 use app\modules\orders\dto\OrderSearchCriteria;
+use app\modules\orders\dto\ServiceCounterCollection;
 
 /**
- * Интерфейс сервиса подготовки заказов к выгрузке.
+ * Интерфейс сервиса подготовки данных заказов к выгрузке.
  */
 interface OrderExportServiceInterface
 {
@@ -16,16 +18,14 @@ interface OrderExportServiceInterface
     public function getFileName(): string;
 
     /**
-     * Возвращает заголовки CSV-файла.
+     * Возвращает все заказы, подходящие под критерии, в виде итератора.
      *
-     * @return array<int, string>
+     * @return iterable|OrderListRow[]
      */
-    public function getHeaders(): array;
+    public function getOrdersForExport(OrderSearchCriteria $criteria): iterable;
 
     /**
-     * Возвращает строки CSV-файла для заказов по критериям.
-     *
-     * @return iterable
+     * Возвращает счётчики заказов по сервисам.
      */
-    public function getRows(OrderSearchCriteria $criteria): iterable;
+    public function getServiceCounters(): ServiceCounterCollection;
 }

@@ -112,6 +112,7 @@ class OrderRepository implements OrderRepositoryInterface
                 ->orderBy(['o.id' => SORT_DESC])
                 ->limit($batchSize);
 
+            // выгрузка, в отличие от паджинации, работает по last_id, что позволяет безболезненно уходить в сколь угодно глубокий offset
             if ($lastId !== null) {
                 $query->andWhere(['<', 'o.id', $lastId]);
             }
@@ -121,6 +122,7 @@ class OrderRepository implements OrderRepositoryInterface
                 break;
             }
 
+            // отдаем yield и ждем итерации на той стороне
             foreach ($rows as $row) {
                 $lastId = (int)$row['id'];
                 yield $this->createOrderRow($row);
@@ -226,6 +228,10 @@ class OrderRepository implements OrderRepositoryInterface
      */
     private function applyUsernameSearch(Query $query, array $tokens): void
     {
+        // тут не стал упарываться с fulltext
+        // по хорошему надо либо fulltext и поиск по словам; либо триграммы делать; либо sphinx / аналоги прикручивать
+        // (со ссылками так же)
+        // иначе на больших объемах данных будет тормозить
         $userIdsQuery = (new Query())
             ->select('u.id')
             ->from(['u' => '{{%users}}']);

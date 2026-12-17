@@ -9,9 +9,7 @@ use yii\base\Module as BaseModule;
 use yii\web\Application as WebApplication;
 
 /**
- * Orders module.
- *
- * Routes start with the module ID, e.g. `index.php?r=orders` or `orders/default/index`.
+ * Модуль заказов
  */
 class Module extends BaseModule implements BootstrapInterface
 {
@@ -21,6 +19,19 @@ class Module extends BaseModule implements BootstrapInterface
      * so this points to modules/orders/views/layouts/main.php.
      */
     public $layout = 'main';
+
+    /**
+     * @var int Количество заказов на странице списка.
+     */
+    public $perPage = 100;
+
+    /**
+     * @return int
+     */
+    public function getPerPage(): int
+    {
+        return $this->perPage;
+    }
 
     /**
      * {@inheritdoc}

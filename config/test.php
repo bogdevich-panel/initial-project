@@ -16,6 +16,7 @@ return [
     'modules' => [
         'orders' => [
             'class' => 'app\modules\orders\Module',
+            'perPage' => $params['ordersPerPage'],
         ],
     ],
     'aliases' => [

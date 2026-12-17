@@ -5,9 +5,13 @@ namespace app\modules\orders\controllers;
 
 use app\dto\PageRequest;
 use app\interfaces\CsvExportServiceInterface;
+use app\modules\orders\Module;
 use app\modules\orders\assemblers\OrderSearchAssembler;
+use app\modules\orders\dto\OrderSearchCriteria;
+use app\modules\orders\exceptions\InvalidSearchQueryException;
 use app\modules\orders\exceptions\OrderSearchValidationException;
 use app\modules\orders\forms\OrderSearchForm;
+use app\modules\orders\presenters\OrderExportPresenter;
 use app\modules\orders\presenters\OrderListItemPresenter;
 use app\modules\orders\services\OrderExportServiceInterface;
 use app\modules\orders\services\OrderServiceInterface;
@@ -43,6 +47,11 @@ class ListController extends Controller
     private $orderExportService;
 
     /**
+     * @var OrderExportPresenter
+     */
+    private $orderExportPresenter;
+
+    /**
      * @var CsvExportServiceInterface
      */
     private $csvExportService;
@@ -54,6 +63,7 @@ class ListController extends Controller
      * @param OrderSearchAssembler $searchAssembler
      * @param OrderListItemPresenter $orderListItemPresenter
      * @param OrderExportServiceInterface $orderExportService
+     * @param OrderExportPresenter $orderExportPresenter
      * @param CsvExportServiceInterface $csvExportService
      * @param array $config
      */
@@ -64,6 +74,7 @@ class ListController extends Controller
         OrderSearchAssembler $searchAssembler,
         OrderListItemPresenter $orderListItemPresenter,
         OrderExportServiceInterface $orderExportService,
+        OrderExportPresenter $orderExportPresenter,
         CsvExportServiceInterface $csvExportService,
         array $config = []
     ) {
@@ -71,6 +82,7 @@ class ListController extends Controller
         $this->searchAssembler = $searchAssembler;
         $this->orderListItemPresenter = $orderListItemPresenter;
         $this->orderExportService = $orderExportService;
+        $this->orderExportPresenter = $orderExportPresenter;
         $this->csvExportService = $csvExportService;
         parent::__construct($id, $module, $config);
     }
@@ -88,13 +100,12 @@ class ListController extends Controller
     {
         $queryParams = $request->get();
         $searchForm = $this->createSearchForm($queryParams);
+        $criteria = $this->createSearchCriteria($searchForm);
 
-        $pageRequest = PageRequest::fromQueryParams($queryParams, (int) env('ORDERS_PER_PAGE', 100));
+        $perPage = $this->module instanceof Module ? $this->module->getPerPage() : 100;
+        $pageRequest = PageRequest::fromQueryParams($queryParams, $perPage);
 
-        $ordersList = $this->orderService->getOrdersList(
-            $this->searchAssembler->toSearchCriteria($searchForm),
-            $pageRequest
-        );
+        $ordersList = $this->orderService->getOrdersList($criteria, $pageRequest);
 
         $orderItems = $this->orderListItemPresenter->presentMany(
             $ordersList->getOrders(),
@@ -122,12 +133,15 @@ class ListController extends Controller
     public function actionExport(Request $request): Response
     {
         $searchForm = $this->createSearchForm($request->get());
-        $criteria = $this->searchAssembler->toSearchCriteria($searchForm);
+        $criteria = $this->createSearchCriteria($searchForm);
+
+        $orders = $this->orderExportService->getOrdersForExport($criteria);
+        $serviceCounters = $this->orderExportService->getServiceCounters();
 
         return $this->csvExportService->createResponse(
             $this->orderExportService->getFileName(),
-            $this->orderExportService->getHeaders(),
-            $this->orderExportService->getRows($criteria)
+            $this->orderExportPresenter->getHeaders(),
+            $this->orderExportPresenter->presentRows($orders, $serviceCounters)
         );
     }
 
@@ -152,5 +166,23 @@ class ListController extends Controller
         }
 
         return $searchForm;
+    }
+
+    /**
+     * Собирает критерии поиска, преобразуя ошибки поискового запроса в 422.
+     *
+     * @param OrderSearchForm $searchForm
+     *
+     * @return OrderSearchCriteria
+     *
+     * @throws UnprocessableEntityHttpException
+     */
+    private function createSearchCriteria(OrderSearchForm $searchForm): OrderSearchCriteria
+    {
+        try {
+            return $this->searchAssembler->toSearchCriteria($searchForm);
+        } catch (InvalidSearchQueryException $e) {
+            throw new UnprocessableEntityHttpException($e->getMessage(), 0, $e);
+        }
     }
 }

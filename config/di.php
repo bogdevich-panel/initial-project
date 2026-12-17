@@ -12,12 +12,10 @@ use app\services\CsvExportService;
  * Модули регистрируют свои зависимости самостоятельно в bootstrap().
  */
 return [
-    TransactionManagerInterface::class => TransactionManager::class,
-    TransactionManager::class => function (): TransactionManager {
+    TransactionManagerInterface::class => static function (): TransactionManager {
         return new TransactionManager(Yii::$app->db);
     },
-    CsvExportServiceInterface::class => CsvExportService::class,
-    CsvExportService::class => function (): CsvExportService {
-        return new CsvExportService();
+    CsvExportServiceInterface::class => static function (): CsvExportService {
+        return new CsvExportService(Yii::$app->getResponse());
     },
 ];

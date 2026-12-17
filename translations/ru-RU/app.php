@@ -7,5 +7,5 @@ return [
     'Previous' => 'Предыдущая',
     'Next' => 'Следующая',
     '{from} to {to} of {total}' => '{from}–{to} из {total}',
-    'Save result' => 'Save result',
+    'Save result' => 'Выгрузить результат',
 ];

@@ -27,13 +27,20 @@ class OrderListItemPresenter
     private $i18n;
 
     /**
+     * @var string
+     */
+    private $language;
+
+    /**
      * @param Formatter $formatter
      * @param I18n $i18n
+     * @param string $language
      */
-    public function __construct(Formatter $formatter, I18n $i18n)
+    public function __construct(Formatter $formatter, I18n $i18n, string $language)
     {
         $this->formatter = $formatter;
         $this->i18n = $i18n;
+        $this->language = $language;
     }
 
     /**
@@ -87,6 +94,6 @@ class OrderListItemPresenter
      */
     private function translate(string $message): string
     {
-        return $this->i18n->translate('orders', $message, [], null);
+        return $this->i18n->translate('orders', $message, [], $this->language);
     }
 }
